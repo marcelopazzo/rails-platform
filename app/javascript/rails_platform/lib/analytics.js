@@ -50,6 +50,14 @@ export function start({ key, host, uiHost, surveys = false, sensitiveKeys = [], 
       capture_dead_clicks: false,
       disable_surveys: !surveys,
       disable_web_experiments: true,
+      // Also pinned off: what PostHog could otherwise switch on from its
+      // side, putting its content in the page (product tours, the
+      // conversations widget, site apps) or sending out what before_send
+      // never sees (console logs, which have a hook of their own).
+      disable_product_tours: true,
+      disable_conversations: true,
+      opt_in_site_apps: false,
+      logs: { captureConsoleLogs: false, beforeSend: () => null },
       mask_all_text: true,
       mask_all_element_attributes: true,
       mask_personal_data_properties: true,

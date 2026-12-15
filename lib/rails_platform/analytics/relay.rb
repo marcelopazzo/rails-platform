@@ -15,8 +15,16 @@ module RailsPlatform
     # trusts 'self', so nothing PostHog hosts for other customers may come
     # back as a script or a page: remote config (which carries a project's
     # own site apps) is relayed for this app's project key only, and outside
-    # PostHog's static files every answer is JSON or plain text.
+    # PostHog's static files every answer is JSON or plain text. Both rules
+    # read the path, so only paths that every server reads the same way are
+    # relayed: PostHog's edge collapses "//" and resolves dot segments,
+    # which would turn "/array//<another key>/config.js" into someone
+    # else's remote config after it passed the check here.
     class Relay
+      # Paths as posthog-js writes them ("/e/", "/array/<key>/config.js",
+      # "/static/surveys.js"): plain segments, no empty or dot segments,
+      # no percent-encoding, no backslashes.
+      PLAIN_PATH = %r{\A(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+/?\z}
       ASSET_PATHS = %r{\A/(?:static|array)/}
       REMOTE_CONFIG = %r{\A/array/([^/]+)(?:/|\z)}
       INERT_TYPES = %r{\A(?:application/json|text/plain)(?:\s*;|\z)}i
@@ -49,8 +57,11 @@ module RailsPlatform
         @http = http
       end
 
-      # False for another project's remote config.
+      # False for a path that isn't plain, and for another project's
+      # remote config.
       def self.relayable?(path)
+        return false unless path.match?(PLAIN_PATH)
+
         token = path[REMOTE_CONFIG, 1]
         token.nil? || ActiveSupport::SecurityUtils.secure_compare(token, RailsPlatform.config.posthog_api_key.to_s)
       end

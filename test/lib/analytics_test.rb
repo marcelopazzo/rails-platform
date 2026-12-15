@@ -71,9 +71,12 @@ class AnalyticsTest < ActiveSupport::TestCase
   test "the browser pins off what would send page content or raw URLs" do
     source = RailsPlatform::Engine.root.join("app/javascript/rails_platform/lib/analytics.js").read
 
-    %w[autocapture rageclick capture_heatmaps capture_dead_clicks].each do |option|
+    %w[autocapture rageclick capture_heatmaps capture_dead_clicks opt_in_site_apps].each do |option|
       assert_match(/^\s*#{option}: false,/, source, "#{option} must not follow PostHog's project settings")
     end
-    assert_match(/^\s*disable_session_recording: true,/, source)
+    %w[disable_session_recording disable_web_experiments disable_product_tours disable_conversations].each do |option|
+      assert_match(/^\s*#{option}: true,/, source, "#{option} must not follow PostHog's project settings")
+    end
+    assert_includes source, "logs: { captureConsoleLogs: false, beforeSend: () => null },"
   end
 end

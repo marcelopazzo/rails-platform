@@ -56,7 +56,11 @@ In an engine `bin/rails test` cannot be chained after a task: run
   change both together. `scrub_parity_test.rb` runs the JS in Node and
   compares.
 - The relay returns nothing that can run or render on the app's origin
-  except PostHog's own static files; keep it that way.
+  except PostHog's own static files, and takes only plain paths, since
+  PostHog's edge normalizes paths after the checks here; keep it that way.
+- What posthog-js captures or shows is pinned in `analytics.js`, never
+  left to the project's settings in PostHog. When updating posthog-js,
+  check its defaults for features that remote config can switch on.
 - `vendor/javascript/posthog-js.js` is the npm package's
   `dist/module.full.no-external.js`, unmodified below its two header
   lines. Update it from the tarball, never by hand.

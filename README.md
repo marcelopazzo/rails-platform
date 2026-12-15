@@ -202,9 +202,11 @@ What the engine sets up:
 - **posthog-js**, vendored (full no-external build), loaded on demand only
   when PostHog is on, talking to PostHog through `/relay` on the app's own
   origin (`config.analytics_relay_path`), so ad blockers and the CSP need no
-  third-party host. No session recording, autocapture, heatmaps or dead
-  clicks, whatever the project's settings in PostHog say.
+  third-party host. No session recording, autocapture, heatmaps, dead
+  clicks, console logs, product tours, conversations or site apps,
+  whatever the project's settings in PostHog say.
 - **The relay** reaches only PostHog's two hosts and sends no cookies. It
+  takes only plain paths (no empty, dot or percent-encoded segments),
   serves remote config for this app's project key only, and everything
   outside PostHog's static files comes back as JSON or plain text with
   `nosniff`, so nothing PostHog hosts for other customers can run or

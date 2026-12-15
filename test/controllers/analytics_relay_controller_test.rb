@@ -102,6 +102,27 @@ class AnalyticsRelayControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # PostHog's edge collapses "//" and resolves dot segments (also encoded):
+  # a path it would read differently from the checks here is never relayed.
+  test "relays only plain paths, so the checks and PostHog read the same path" do
+    with_posthog do
+      [ "/relay/array//phc_someone_else/config.js", "/relay//array/phc_someone_else/config.js",
+        "/relay/array/phc_test//config.js", "/relay/array/phc_test/%2e%2e/phc_someone_else/config.js",
+        "/relay/array/phc_test/..%2Fphc_someone_else/config.js", "/relay/static/%2e%2e/array/phc_someone_else/config.js",
+        "/relay/static/..%2Farray/phc_someone_else/config.js", "/relay/static/.hidden/x.js",
+        "/relay/static/a;b/x.js", "/relay/static/x%5Cy.js", "/relay/array/phc_test%00/config.js" ].each do |path|
+        get path
+        assert_response :not_found, path
+      end
+      assert_empty @calls
+
+      [ "/relay/e/", "/relay/i/v0/e/", "/relay/flags/", "/relay/array/phc_test/config.js", "/relay/static/chunk-AbC_123.js" ].each do |path|
+        get path
+        assert_response :success, path
+      end
+    end
+  end
+
   test "outside PostHog's static files, nothing comes back as a script or a page" do
     script = Relay::Response.new(status: 200, headers: { "Content-Type" => "application/javascript" }, body: "alert(1)")
     with_posthog do
