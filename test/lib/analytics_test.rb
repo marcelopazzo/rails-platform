@@ -27,7 +27,7 @@ class AnalyticsTest < ActiveSupport::TestCase
     fake = Analytics.client = FakeAnalyticsClient.new
 
     Analytics.capture(users(:one), :document_uploaded, kind: "pdf")
-    assert_equal [ [ users(:one), "document_uploaded", { kind: "pdf" } ] ], fake.events
+    assert_equal [ [ users(:one), "document_uploaded", { "kind" => "pdf" } ] ], fake.events, "keys as strings"
     assert Analytics.feature_enabled?(:beta, users(:one))
     assert_not Analytics.feature_enabled?(:beta, nil), "anonymous visitors get no flags"
   end
