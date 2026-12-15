@@ -34,4 +34,23 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       assert_redirected_to about_url
     end
   end
+
+  test "only page navigations are remembered for after sign-in" do
+    get root_path(q: "frame"), headers: { "Turbo-Frame" => "panel" }
+    get root_path(q: "fetch"), xhr: true
+    get root_path(q: "json"), as: :json
+    get root_path(q: "prefetch"), headers: { "Sec-Purpose" => "prefetch" }
+    get root_path(q: "x" * 2_100)
+
+    sign_in_as users(:one)
+    assert_redirected_to root_url
+  end
+
+  test "the return path stays on this site whatever host the request named" do
+    get root_path(q: "x"), headers: { "Host" => "elsewhere.example" }
+    host! "www.example.com"
+
+    sign_in_as users(:one)
+    assert_redirected_to "http://www.example.com/?q=x"
+  end
 end

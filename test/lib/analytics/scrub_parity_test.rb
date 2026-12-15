@@ -16,17 +16,19 @@ class AnalyticsScrubParityTest < ActiveSupport::TestCase
       "$pathname" => "/payables/7654321",
       "$ip" => "203.0.113.7", "title" => "John's trophies",
       "email" => "maria@example.com", "handle" => "john", "amount_cents" => 1234, "kind" => "pdf",
-      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111",
+      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111, player PLR-AB12CD",
       "$set_once" => { "$initial_person_info" => { "u" => "https://app.example.com/invitations/AbCdEf123456AbCdEf123456?x=1" } },
       "$session_id" => "019b0c1e-aaaa-7abc-9def-a1b2c3d4e5f6", "$lib_version" => "1.458.9"
     }
-    config = { analytics_sensitive_keys: %w[handle], analytics_masked_path_segments: { "players" => ":handle" } }
+    masks = { "\\bPLR-[A-Z0-9]{6}\\b" => "[PLAYER]" }
+    config = { analytics_sensitive_keys: %w[handle], analytics_masked_path_segments: { "players" => ":handle" }, analytics_text_masks: masks }
 
     server = with_config(**config) { RailsPlatform::Analytics::Scrub.call({ properties: })[:properties] }
-    browser = run_browser_scrubber(properties, sensitiveKeys: %w[handle], maskedSegments: { "players" => ":handle" })
+    browser = run_browser_scrubber(properties, sensitiveKeys: %w[handle], maskedSegments: { "players" => ":handle" }, textMasks: masks)
 
     assert_equal server, browser
     assert_equal "https://app.example.com/players/:handle/trophies", browser["$current_url"]
+    assert_match "player [PLAYER]", browser["note_text"]
   end
 
   private

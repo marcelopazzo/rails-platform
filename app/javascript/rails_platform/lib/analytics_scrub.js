@@ -1,7 +1,7 @@
 // Browser twin of lib/rails_platform/analytics/scrub.rb: strips personal
 // and financial data from every posthog-js event before it is sent. Keep
-// the two in step (same keys, same masks). The app's extra keys and masked
-// path segments arrive through configure().
+// the two in step (same keys, same masks). The app's extra keys, masked
+// path segments and text masks arrive through configure().
 
 const FILTERED = "[FILTERED]"
 
@@ -43,11 +43,14 @@ const TEXT_MASKS = [
 
 let sensitiveKey = new RegExp(SENSITIVE_KEYS.join("|"), "i")
 let maskedSegments = {}
+let textMasks = TEXT_MASKS
 
-// The app's config.analytics_sensitive_keys and analytics_masked_path_segments.
-export function configure({ sensitiveKeys = [], maskedSegments: segments = {} } = {}) {
+// The app's config.analytics_sensitive_keys, analytics_masked_path_segments
+// and analytics_text_masks (ahead of the defaults, as on the server).
+export function configure({ sensitiveKeys = [], maskedSegments: segments = {}, textMasks: masks = {} } = {}) {
   sensitiveKey = new RegExp(SENSITIVE_KEYS.concat(sensitiveKeys).join("|"), "i")
   maskedSegments = segments
+  textMasks = Object.entries(masks).map(([source, replacement]) => [new RegExp(source, "g"), replacement]).concat(TEXT_MASKS)
 }
 
 function isSensitiveKey(name) {
@@ -62,7 +65,7 @@ function pathSegment(segment) {
 }
 
 export function scrubText(value) {
-  return TEXT_MASKS.reduce((masked, [pattern, replacement]) => masked.replace(pattern, replacement), value)
+  return textMasks.reduce((masked, [pattern, replacement]) => masked.replace(pattern, replacement), value)
 }
 
 // "https://host/payables/123/edit?x=1#y" -> "https://host/payables/:id/edit"

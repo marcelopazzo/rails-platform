@@ -119,6 +119,14 @@ class AnalyticsScrubTest < ActiveSupport::TestCase
     end
   end
 
+  test "the app adds its own text masks, ahead of the defaults" do
+    with_config(analytics_text_masks: { "\\bPLR-[A-Z0-9]{6}\\b" => "[PLAYER]" }) do
+      properties = Scrub.call({ properties: { "$exception_message" => "no player PLR-AB12CD (maria@example.com)" } })[:properties]
+
+      assert_equal "no player [PLAYER] ([EMAIL])", properties["$exception_message"]
+    end
+  end
+
   test "leaves ordinary text and PostHog's own keys readable" do
     event = { event: "$pageleave", properties: { "$prev_pageview_max_content_height" => 1200, "$pathname" => "/payables", "$exception_message" => "undefined method 'foo' for nil" } }
 

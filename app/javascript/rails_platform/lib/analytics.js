@@ -25,8 +25,8 @@ function maskInitialPersonInfo(instance) {
 // `host` is the app's own relay (RailsPlatform::AnalyticsRelayController),
 // which forwards to PostHog: the page talks only to its own origin.
 // `uiHost` is PostHog's app, for the links posthog-js builds to it.
-export function start({ key, host, uiHost, surveys = false, sensitiveKeys = [], maskedSegments = {} }) {
-  configure({ sensitiveKeys, maskedSegments })
+export function start({ key, host, uiHost, surveys = false, sensitiveKeys = [], maskedSegments = {}, textMasks = {} }) {
+  configure({ sensitiveKeys, maskedSegments, textMasks })
   loading ||= import("posthog-js").then(({ default: posthog }) => {
     posthog.init(key, {
       api_host: host,

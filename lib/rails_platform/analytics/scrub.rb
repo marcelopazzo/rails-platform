@@ -14,8 +14,9 @@ module RailsPlatform
     # - reduces URLs and paths to their shape: no query string or fragment,
     #   ids and tokens in path segments replaced with :id / :token, and the
     #   segments the app lists in config.analytics_masked_path_segments;
-    # - masks, in every other string (exception messages included), emails,
-    #   CPF, CNPJ, card numbers, long digit runs, money amounts and tokens.
+    # - masks, in every other string (exception messages included), the
+    #   app's config.analytics_text_masks first, then emails, CPF, CNPJ,
+    #   card numbers, long digit runs, money amounts and tokens.
     # Ids PostHog needs to stitch events together (session, device, distinct
     # id), user agents, library versions and stack traces pass untouched.
     module Scrub
@@ -131,8 +132,15 @@ module RailsPlatform
         end
       end
 
+      # The app's masks ({ "regex source" => "[REPLACEMENT]" }, sources both
+      # Ruby and JavaScript read alike), ahead of the defaults.
+      def text_masks
+        extra = RailsPlatform.config.analytics_text_masks.to_h.map { |source, replacement| [ Regexp.new(source.to_s), replacement.to_s ] }
+        extra + TEXT_MASKS
+      end
+
       def text(value)
-        TEXT_MASKS.reduce(value) { |masked, (pattern, replacement)| masked.gsub(pattern, replacement) }
+        text_masks.reduce(value) { |masked, (pattern, replacement)| masked.gsub(pattern, replacement) }
       end
     end
   end

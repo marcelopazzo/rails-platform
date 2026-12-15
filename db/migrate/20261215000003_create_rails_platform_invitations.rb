@@ -1,6 +1,6 @@
 class CreateRailsPlatformInvitations < ActiveRecord::Migration[8.1]
   def change
-    create_table :rails_platform_invitations do |t|
+    create_table :rails_platform_invitations, if_not_exists: true do |t|
       t.string :token, null: false, index: { unique: true }
       t.string :email
       t.string :locale, null: false

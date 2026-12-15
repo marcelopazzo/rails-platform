@@ -1,6 +1,6 @@
 class CreateRailsPlatformPasskeys < ActiveRecord::Migration[8.1]
   def change
-    create_table :rails_platform_passkeys do |t|
+    create_table :rails_platform_passkeys, if_not_exists: true do |t|
       t.bigint :user_id, null: false, index: true
       t.string :external_id, null: false, index: { unique: true }
       t.text :public_key, null: false

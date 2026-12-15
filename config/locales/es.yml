@@ -1,0 +1,118 @@
+es:
+  rails_platform:
+    fields:
+      email_address: Correo electrónico
+      password: Contraseña
+      password_confirmation: Confirmar contraseña
+      password_hint:
+        one: Al menos %{count} carácter.
+        other: Al menos %{count} caracteres.
+    captcha:
+      failed: Completa la verificación e inténtalo de nuevo.
+      waiting: Comprobando que no eres un bot…
+    sessions:
+      new:
+        title: Iniciar sesión
+        invite_only: Por ahora, las cuentas son solo por invitación.
+        passkey: Iniciar sesión con una llave de acceso
+        or: o
+        submit: Iniciar sesión
+        forgot: ¿Olvidaste tu contraseña?
+        sign_up: Crear una cuenta
+      create:
+        invalid: Correo o contraseña incorrectos.
+        confirm_email: Primero confirma tu correo. Te enviamos un enlace nuevo.
+        signed_in: Sesión iniciada.
+        rate_limited: Demasiados intentos. Inténtalo de nuevo en unos minutos.
+      destroy:
+        signed_out: Sesión cerrada.
+      destroy_others:
+        ended:
+          zero: No había otra sesión abierta.
+          one: Se cerró 1 otra sesión.
+          other: Se cerraron %{count} otras sesiones.
+    registrations:
+      closed: El registro está cerrado.
+      new:
+        title: Crear una cuenta
+        submit: Crear cuenta
+        sign_in: ¿Ya tienes una cuenta? Inicia sesión
+      create:
+        check_email: Revisa tu correo, te enviamos un enlace para confirmar tu cuenta.
+        welcome: ¡Bienvenido!
+        rate_limited: Demasiados registros. Inténtalo de nuevo en unos minutos.
+    passwords:
+      invalid_token: Ese enlace no es válido o ha caducado. Pide uno nuevo.
+      new:
+        title: Restablecer tu contraseña
+        intro: Te enviaremos un enlace para elegir una contraseña nueva.
+        submit: Enviar enlace
+        back: Volver a iniciar sesión
+      create:
+        sent: Si esa dirección tiene una cuenta, el enlace ya va en camino.
+        rate_limited: Demasiadas solicitudes. Inténtalo de nuevo en unos minutos.
+      edit:
+        title: Elige una contraseña nueva
+        submit: Guardar contraseña
+      update:
+        updated: Contraseña cambiada. Inicia sesión con la nueva.
+        passkeys_removed: Contraseña cambiada. Por seguridad, quitamos tus llaves de acceso; vuelve a añadirlas después de iniciar sesión.
+    email_confirmations:
+      invalid: Ese enlace de confirmación no es válido o ha caducado.
+      show:
+        title: Confirma tu correo
+        intro: Escribe la contraseña que elegiste para %{email} para confirmarlo.
+        submit: Confirmar e iniciar sesión
+      update:
+        wrong_password: Contraseña incorrecta.
+    invitations:
+      unusable: Esa invitación ya no es válida.
+      rate_limited: Demasiados intentos. Inténtalo de nuevo en unos minutos.
+      show:
+        title: Estás invitado
+        intro: Elige tu correo y tu contraseña para crear tu cuenta.
+        submit: Crear cuenta
+        signed_in: Ya tienes una cuenta.
+      accept:
+        welcome: ¡Bienvenido!
+    passkeys:
+      failed: Esa llave de acceso no funcionó. Inténtalo de nuevo.
+      unsupported: Este navegador no admite llaves de acceso.
+      create:
+        added: Llave de acceso añadida.
+        default_name: Llave de acceso
+      destroy:
+        removed: Llave de acceso eliminada.
+      manage:
+        title: Llaves de acceso
+        intro: Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de la contraseña.
+        name: Nombre (opcional)
+        add: Añadir una llave de acceso
+        remove: Eliminar
+        confirm_remove: ¿Eliminar esta llave de acceso?
+        last_used: Usada por última vez %{time}
+        never_used: Nunca usada
+    passwords_mailer:
+      reset:
+        subject: Restablece tu contraseña
+        intro: Alguien pidió restablecer la contraseña de esta cuenta. Usa el enlace de abajo para elegir una nueva.
+        action: Elegir una contraseña nueva
+        ignore: Si no fuiste tú, ignora este correo. El enlace caduca en 15 minutos.
+    email_confirmations_mailer:
+      confirm:
+        subject: Confirma tu correo
+        intro: Confirma esta dirección para terminar de crear tu cuenta.
+        action: Confirmar mi correo
+        ignore: Si no te registraste, ignora este correo.
+      already_registered:
+        subject: Alguien intentó registrarse con tu correo
+        intro: Alguien intentó crear una cuenta con esta dirección, que ya tiene una.
+        sign_in: Iniciar sesión
+        reset: Restablecer contraseña
+        ignore: Si no fuiste tú, no cambió nada y puedes ignorar este correo.
+    invitations_mailer:
+      invite:
+        subject: Estás invitado
+        intro: Te invitaron a crear una cuenta.
+        action: Aceptar la invitación
+        expires: La invitación es válida hasta el %{date}.

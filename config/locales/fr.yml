@@ -1,0 +1,118 @@
+fr:
+  rails_platform:
+    fields:
+      email_address: E-mail
+      password: Mot de passe
+      password_confirmation: Confirmer le mot de passe
+      password_hint:
+        one: Au moins %{count} caractère.
+        other: Au moins %{count} caractères.
+    captcha:
+      failed: Terminez la vérification et réessayez.
+      waiting: Vérification que vous n'êtes pas un robot…
+    sessions:
+      new:
+        title: Se connecter
+        invite_only: Pour l'instant, les comptes sont sur invitation uniquement.
+        passkey: Se connecter avec une clé d'accès
+        or: ou
+        submit: Se connecter
+        forgot: Mot de passe oublié ?
+        sign_up: Créer un compte
+      create:
+        invalid: E-mail ou mot de passe incorrect.
+        confirm_email: Confirmez d'abord votre e-mail. Nous vous avons envoyé un nouveau lien.
+        signed_in: Connecté.
+        rate_limited: Trop de tentatives. Réessayez dans quelques minutes.
+      destroy:
+        signed_out: Déconnecté.
+      destroy_others:
+        ended:
+          zero: Aucune autre session n'était ouverte.
+          one: 1 autre session fermée.
+          other: "%{count} autres sessions fermées."
+    registrations:
+      closed: Les inscriptions sont fermées.
+      new:
+        title: Créer un compte
+        submit: Créer le compte
+        sign_in: Vous avez déjà un compte ? Connectez-vous
+      create:
+        check_email: Consultez vos e-mails, un lien vous attend pour confirmer votre compte.
+        welcome: Bienvenue !
+        rate_limited: Trop d'inscriptions. Réessayez dans quelques minutes.
+    passwords:
+      invalid_token: Ce lien n'est pas valide ou a expiré. Demandez-en un nouveau.
+      new:
+        title: Réinitialiser votre mot de passe
+        intro: Nous vous enverrons un lien pour choisir un nouveau mot de passe.
+        submit: Envoyer le lien
+        back: Retour à la connexion
+      create:
+        sent: Si cette adresse a un compte, un lien de réinitialisation est en route.
+        rate_limited: Trop de demandes. Réessayez dans quelques minutes.
+      edit:
+        title: Choisissez un nouveau mot de passe
+        submit: Enregistrer le mot de passe
+      update:
+        updated: Mot de passe modifié. Connectez-vous avec le nouveau.
+        passkeys_removed: Mot de passe modifié. Par sécurité, vos clés d'accès ont été supprimées ; ajoutez-les de nouveau après vous être connecté.
+    email_confirmations:
+      invalid: Ce lien de confirmation n'est pas valide ou a expiré.
+      show:
+        title: Confirmez votre e-mail
+        intro: Saisissez le mot de passe choisi pour %{email} afin de le confirmer.
+        submit: Confirmer et se connecter
+      update:
+        wrong_password: Mot de passe incorrect.
+    invitations:
+      unusable: Cette invitation n'est plus valide.
+      rate_limited: Trop de tentatives. Réessayez dans quelques minutes.
+      show:
+        title: Vous êtes invité
+        intro: Choisissez votre e-mail et votre mot de passe pour créer votre compte.
+        submit: Créer le compte
+        signed_in: Vous avez déjà un compte.
+      accept:
+        welcome: Bienvenue !
+    passkeys:
+      failed: Cette clé d'accès n'a pas fonctionné. Réessayez.
+      unsupported: Ce navigateur ne prend pas en charge les clés d'accès.
+      create:
+        added: Clé d'accès ajoutée.
+        default_name: Clé d'accès
+      destroy:
+        removed: Clé d'accès supprimée.
+      manage:
+        title: Clés d'accès
+        intro: Connectez-vous avec votre empreinte, votre visage ou le code de l'appareil au lieu du mot de passe.
+        name: Nom (facultatif)
+        add: Ajouter une clé d'accès
+        remove: Supprimer
+        confirm_remove: Supprimer cette clé d'accès ?
+        last_used: Dernière utilisation %{time}
+        never_used: Jamais utilisée
+    passwords_mailer:
+      reset:
+        subject: Réinitialisez votre mot de passe
+        intro: Quelqu'un a demandé à réinitialiser le mot de passe de ce compte. Utilisez le lien ci-dessous pour en choisir un nouveau.
+        action: Choisir un nouveau mot de passe
+        ignore: Si ce n'était pas vous, ignorez cet e-mail. Le lien expire dans 15 minutes.
+    email_confirmations_mailer:
+      confirm:
+        subject: Confirmez votre e-mail
+        intro: Confirmez cette adresse pour terminer la création de votre compte.
+        action: Confirmer mon e-mail
+        ignore: Si vous ne vous êtes pas inscrit, ignorez cet e-mail.
+      already_registered:
+        subject: Quelqu'un a essayé de s'inscrire avec votre e-mail
+        intro: Quelqu'un a essayé de créer un compte avec cette adresse, qui en a déjà un.
+        sign_in: Se connecter
+        reset: Réinitialiser le mot de passe
+        ignore: Si ce n'était pas vous, rien n'a changé et vous pouvez ignorer cet e-mail.
+    invitations_mailer:
+      invite:
+        subject: Vous êtes invité
+        intro: Vous avez été invité à créer un compte.
+        action: Accepter l'invitation
+        expires: L'invitation est valable jusqu'au %{date}.
