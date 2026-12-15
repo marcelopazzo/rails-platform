@@ -65,9 +65,13 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
   # These endpoints take JSON from anyone: garbage is refused, never a 500.
   test "a malformed credential is refused like a bad signature" do
     @user.passkeys.create!(external_id: "known", public_key: "key", name: "Known")
+    not_json = Base64.urlsafe_encode64("not json", padding: false)
     garbage = [
       "a string", [ 1 ], { id: "known" }, { id: [ "known" ] },
-      { id: "known", rawId: "known", type: "public-key", response: { clientDataJSON: "!!", authenticatorData: "!!", signature: "!!" } }
+      { id: "known", rawId: "known", type: "public-key", response: { clientDataJSON: "!!", authenticatorData: "!!", signature: "!!" } },
+      { id: "known", rawId: "known", type: "password", response: {} },
+      { id: "known", rawId: "other", type: "public-key", response: {} },
+      { id: "known", rawId: "known", type: "public-key", response: { clientDataJSON: not_json, authenticatorData: not_json, attestationObject: not_json, signature: not_json } }
     ]
 
     garbage.each do |credential|

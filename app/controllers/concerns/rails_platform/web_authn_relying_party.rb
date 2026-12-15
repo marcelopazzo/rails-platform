@@ -38,10 +38,15 @@ module RailsPlatform
       # The verified credential, or nil when it doesn't verify. These
       # endpoints take JSON from anyone: besides its own errors,
       # webauthn-ruby raises whatever decoding garbage raises (a missing
-      # field, bad base64, a wrong type), and all of it is the same refusal.
+      # field, bad base64, client data that isn't JSON, a bare RuntimeError
+      # for a wrong type or id), and all of it is the same refusal. Only
+      # the class is logged, so a bug here doesn't hide behind the refusal.
       def verified_credential
         yield
-      rescue WebAuthn::Error, ArgumentError, TypeError, NoMethodError, KeyError
+      rescue WebAuthn::Error
+        nil
+      rescue StandardError => e
+        Rails.logger.info("[passkeys] credential refused: #{e.class}")
         nil
       end
 
