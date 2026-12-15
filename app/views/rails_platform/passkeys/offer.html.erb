@@ -6,7 +6,7 @@
 
   <div class="mt-8 flex flex-col gap-2" data-controller="rails-platform--passkey"
        data-rails-platform--passkey-options-url-value="<%= options_passkeys_path %>"
-       data-rails-platform--passkey-url-value="<%= passkeys_path %>"
+       data-rails-platform--passkey-url-value="<%= passkeys_path(from: :offer) %>"
        data-rails-platform--passkey-unsupported-value="<%= t("rails_platform.passkeys.unsupported") %>"
        data-rails-platform--passkey-unsupported-url-value="<%= @continue_url %>">
     <button type="button" class="w-full rounded-md border px-4 py-2 font-medium" data-rails-platform--passkey-target="button" data-action="rails-platform--passkey#register">

@@ -57,16 +57,27 @@ module RailsPlatform
     end
 
     private
+      # Only where this host also serves the passkey pages: an app may draw
+      # sign-in alone on a second host.
       def offer_passkey?(user)
         passkeys_enabled? && RailsPlatform.config.passkey_offer && respond_to?(:offer_passkeys_path, true) &&
-          !passkey_offer_declined? && user.passkeys.none?
+          !passkey_offer_declined? && user.passkeys.none? &&
+          served_here?(offer_passkeys_path) && served_here?(options_passkeys_path, method: "POST")
       end
 
       # Where the sign-in was going waits in the session while the offer
-      # shows.
+      # shows (never the offer itself, which a signed-out visit remembers).
       def offer_passkey
-        session[:after_passkey_offer] = after_authentication_url
+        destination = after_authentication_url
+        session[:after_passkey_offer] = destination unless URI.parse(destination.to_s).path == offer_passkeys_path
         redirect_to offer_passkeys_path, notice: t(".signed_in")
+      end
+
+      def served_here?(path, method: "GET")
+        env = request.env.merge("PATH_INFO" => path, "REQUEST_METHOD" => method)
+        Rails.application.routes.recognize_path_with_request(ActionDispatch::Request.new(env), path, {}, raise_on_missing: false).present?
+      rescue ActionController::RoutingError
+        false
       end
   end
 end

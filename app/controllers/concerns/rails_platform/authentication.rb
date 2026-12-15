@@ -96,6 +96,9 @@ module RailsPlatform
       # counting on the host's force_ssl to flag it (plain HTTP in
       # development still works).
       def start_new_session_for(user)
+        # A destination kept for the passkey offer belongs to the session
+        # that started it.
+        session.delete(:after_passkey_offer)
         user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
           RailsPlatform::Current.session = session
           cookies.signed[RailsPlatform.config.session_cookie] = {

@@ -27,7 +27,7 @@ class PasskeyOfferTest < ActionDispatch::IntegrationTest
       sign_in_as @user
       follow_redirect!
 
-      register_passkey(referer: "#{ORIGIN}#{offer_passkeys_path}")
+      register_passkey(from_offer: true)
 
       assert_response :success
       assert_equal root_path(q: "x"), response.parsed_body["redirect_url"]
@@ -74,15 +74,57 @@ class PasskeyOfferTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a signed-out visit to the offer never makes it its own destination" do
+    with_config(passkey_offer: true) do
+      get offer_passkeys_path
+      sign_in_as @user
+      assert_redirected_to offer_passkeys_path
+
+      follow_redirect!
+      assert_select "a[href=?]", root_path
+    end
+  end
+
+  test "a destination kept for the offer does not outlive its session" do
+    with_config(passkey_offer: true) do
+      get root_path(q: "first")
+      sign_in_as @user
+      cookies.delete(:session_id)
+
+      sign_in_as users(:two)
+      follow_redirect!
+      assert_select "a[href=?]", root_url
+      assert_select "a[href*=first]", count: 0
+    end
+  end
+
+  test "no offer where the host serves sign-in without the passkey pages" do
+    with_routing do |set|
+      set.draw do
+        constraints(host: "auth.example.com") { rails_platform_routes only: :sessions }
+        constraints(host: "www.example.com") do
+          rails_platform_routes except: :sessions
+          root "home#show"
+        end
+      end
+
+      with_config(passkey_offer: true) do
+        host! "auth.example.com"
+        post "/session", params: { email_address: @user.email_address, password: PASSWORD }
+        assert_no_match "/passkeys/offer", response.location
+      end
+    end
+  end
+
   test "the offer needs a signed-in user" do
     get offer_passkeys_path
     assert_redirected_to new_session_path
   end
 
   private
-    def register_passkey(referer: nil)
+    def register_passkey(from_offer: false)
       post options_passkeys_path, as: :json
       credential = @authenticator.create(challenge: response.parsed_body["challenge"], rp_id: "www.example.com", user_verified: true)
-      post passkeys_path, params: { credential:, name: "" }, headers: { "Referer" => referer }.compact, as: :json
+      post passkeys_path(from: (:offer if from_offer)), params: { credential:, name: "" }, as: :json
     end
 end

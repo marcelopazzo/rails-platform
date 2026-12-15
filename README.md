@@ -209,8 +209,10 @@ only proves it was touched is refused.
 After a password sign-in, someone without a passkey lands on a page that
 offers to add one, then continues where the sign-in was going. They can
 skip it ("Not now") or decline it for good on that browser. A browser
-without passkey support skips it on its own. `config.passkey_offer =
-false` turns it off.
+without passkey support skips it on its own. It only shows where the host
+serving sign-in also serves the passkey routes. `config.passkey_offer =
+false` turns it off (also handy in host tests that assert where a
+password sign-in lands).
 
 ### Tailwind
 
