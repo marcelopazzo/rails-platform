@@ -83,6 +83,12 @@ pt-BR:
         default_name: Passkey
       destroy:
         removed: Passkey removida.
+      offer:
+        title: Entre mais rápido da próxima vez
+        intro: Adicione uma passkey e entre com digital, rosto ou PIN do aparelho, sem digitar a senha.
+        add: Adicionar passkey
+        not_now: Agora não
+        never: Não perguntar de novo neste aparelho
       manage:
         title: Passkeys
         intro: Entre com digital, rosto ou PIN do aparelho em vez da senha.

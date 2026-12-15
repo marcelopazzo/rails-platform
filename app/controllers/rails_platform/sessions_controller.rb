@@ -33,6 +33,8 @@ module RailsPlatform
 
       start_new_session_for user
       RailsPlatform.instrument(:sign_in, user:, method: "password")
+      return offer_passkey if offer_passkey?(user)
+
       redirect_to after_authentication_url, notice: t(".signed_in")
     end
 
@@ -53,5 +55,18 @@ module RailsPlatform
       others.destroy_all
       redirect_back_or_to root_path, status: :see_other, notice: t(".ended", count: ended)
     end
+
+    private
+      def offer_passkey?(user)
+        passkeys_enabled? && RailsPlatform.config.passkey_offer && respond_to?(:offer_passkeys_path, true) &&
+          !passkey_offer_declined? && user.passkeys.none?
+      end
+
+      # Where the sign-in was going waits in the session while the offer
+      # shows.
+      def offer_passkey
+        session[:after_passkey_offer] = after_authentication_url
+        redirect_to offer_passkeys_path, notice: t(".signed_in")
+      end
   end
 end

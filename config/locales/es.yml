@@ -83,6 +83,12 @@ es:
         default_name: Llave de acceso
       destroy:
         removed: Llave de acceso eliminada.
+      offer:
+        title: Entra más rápido la próxima vez
+        intro: Agrega una llave de acceso y entra con tu huella, tu rostro o el PIN del dispositivo, sin escribir la contraseña.
+        add: Agregar llave de acceso
+        not_now: Ahora no
+        never: No volver a preguntar en este dispositivo
       manage:
         title: Llaves de acceso
         intro: Inicia sesión con tu huella, tu cara o el PIN del dispositivo en lugar de la contraseña.

@@ -83,6 +83,12 @@ fr:
         default_name: Clé d'accès
       destroy:
         removed: Clé d'accès supprimée.
+      offer:
+        title: Connectez-vous plus vite la prochaine fois
+        intro: Ajoutez une clé d'accès pour vous connecter avec votre empreinte, votre visage ou le code de l'appareil, sans saisir le mot de passe.
+        add: Ajouter une clé d'accès
+        not_now: Pas maintenant
+        never: Ne plus demander sur cet appareil
       manage:
         title: Clés d'accès
         intro: Connectez-vous avec votre empreinte, votre visage ou le code de l'appareil au lieu du mot de passe.

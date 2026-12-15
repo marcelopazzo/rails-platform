@@ -26,6 +26,11 @@ module RailsPlatform
       def registration_open? = RailsPlatform.registration_open?
       def passkeys_enabled? = RailsPlatform.config.passkeys
 
+      # "Don't ask again" on the passkey offer, per browser.
+      PASSKEY_OFFER_DECLINED_COOKIE = :rails_platform_passkey_offer_declined
+
+      def passkey_offer_declined? = cookies.signed[PASSKEY_OFFER_DECLINED_COOKIE].present?
+
       def registration_closed_url
         closed = RailsPlatform.config.registration_closed_url
         closed ? instance_exec(&closed) : new_session_url

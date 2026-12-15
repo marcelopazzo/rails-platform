@@ -5,10 +5,15 @@ import { Controller } from "@hotwired/stimulus"
 // Registered as "rails-platform--passkey" by the engine's importmap pins.
 export default class extends Controller {
   static targets = ["button", "error", "name"]
-  static values = { optionsUrl: String, url: String, unsupported: String }
+  static values = { optionsUrl: String, url: String, unsupported: String, unsupportedUrl: String }
 
   connect() {
     const supported = window.isSecureContext && window.PublicKeyCredential?.parseCreationOptionsFromJSON
+    // An optional offer (after sign-in) moves on instead of showing a dead end.
+    if (!supported && this.unsupportedUrlValue) {
+      window.Turbo ? window.Turbo.visit(this.unsupportedUrlValue, { action: "replace" }) : window.location.replace(this.unsupportedUrlValue)
+      return
+    }
     if (!supported) {
       this.buttonTarget.disabled = true
       this.showError(this.unsupportedValue)
