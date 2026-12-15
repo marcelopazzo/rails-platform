@@ -38,6 +38,25 @@ module RailsPlatform
     # Callbacks the host's ApplicationController adds that the engine's
     # public pages must skip (e.g. an invite-only gate).
     attr_accessor :skip_callbacks
+    # PostHog: product analytics, error tracking and feature flags. On when
+    # `analytics` is true (or a lambda returning true) and the project key
+    # is set (POSTHOG_API_KEY); the host defaults to PostHog's EU cloud
+    # (POSTHOG_HOST). The browser reaches PostHog only through the app's own
+    # relay_path, so ad blockers and the CSP need no third-party origin.
+    attr_accessor :analytics, :posthog_api_key, :posthog_host, :analytics_relay_path
+    # Users are known to PostHog only by an HMAC of their id under a key
+    # derived from secret_key_base with this salt. Changing it gives every
+    # user a new id, so an app that already identifies people keeps its own.
+    attr_accessor :analytics_id_salt
+    # Extra property keys whose values never leave the app (regex sources,
+    # matched case-insensitively, also in the browser), and URL path
+    # segments masked after a given segment (e.g. { "players" => ":handle" }
+    # turns /players/john into /players/:handle).
+    attr_accessor :analytics_sensitive_keys, :analytics_masked_path_segments
+    # posthog-js surveys; off by default.
+    attr_accessor :analytics_surveys
+    # Capture sign_in, sign_up, sign_out and password_reset automatically.
+    attr_accessor :analytics_auth_events
     # Store for rate limits; nil means Rails.cache.
     attr_accessor :rate_limit_store
     # Session lifetime: absolute and idle.
@@ -66,6 +85,15 @@ module RailsPlatform
       @captcha_verifier = nil
       @skip_callbacks = []
       @rate_limit_store = nil
+      @analytics = true
+      @posthog_api_key = ENV["POSTHOG_API_KEY"].presence
+      @posthog_host = ENV["POSTHOG_HOST"].presence || "https://eu.i.posthog.com"
+      @analytics_relay_path = "/relay"
+      @analytics_id_salt = "analytics distinct id"
+      @analytics_sensitive_keys = []
+      @analytics_masked_path_segments = {}
+      @analytics_surveys = false
+      @analytics_auth_events = true
       @session_max_age = 1.year
       @session_idle_timeout = 90.days
       @session_cookie = :session_id

@@ -28,8 +28,8 @@ In an engine `bin/rails test` cannot be chained after a task: run
 - **Everything optional is a flag** in `RailsPlatform::Configuration`
   (`lib/rails_platform/configuration.rb`), off unless every app wants it.
   A flag that can change at runtime also accepts a lambda.
-- External services sit behind a swap point (`Captcha.client`) so tests
-  never reach the network.
+- External services sit behind a swap point (`Captcha.client`,
+  `Analytics.client`, `Relay.http`) so tests never reach the network.
 
 ## Rules
 
@@ -41,11 +41,22 @@ In an engine `bin/rails test` cannot be chained after a task: run
   positional argument would fill the locale.
 - **Account pages never reveal whether an address has an account**: same
   response, same redirect, same session size, with or without one.
-- **Secrets stay out of logs.** Tokens travel in paths, so a new token
-  route is added to `FilterTokenPaths::TOKEN_PATH`.
+- **Secrets stay out of logs and analytics.** Tokens travel in paths, so a
+  new token route is added to `FilterTokenPaths::TOKEN_PATH`.
 - User-facing text goes through I18n, in every locale under
   `config/locales`.
 - Migrations add only what is missing, so they run on a fresh app and on
   one that already has a `users` table.
 - Every change comes with tests, including one for the failure or abuse
   case it guards against.
+
+## Analytics
+
+- `Analytics::Scrub` (Ruby) and `analytics_scrub.js` apply the same rules;
+  change both together. `scrub_parity_test.rb` runs the JS in Node and
+  compares.
+- The relay returns nothing that can run or render on the app's origin
+  except PostHog's own static files; keep it that way.
+- `vendor/javascript/posthog-js.js` is the npm package's
+  `dist/module.full.no-external.js`, unmodified below its two header
+  lines. Update it from the tarball, never by hand.

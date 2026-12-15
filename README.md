@@ -5,8 +5,10 @@ Each app keeps its own features, layout and brand; what every app needs
 the same way lives here, so a fix lands everywhere through one version
 bump.
 
-Today it ships **accounts**: email + password, with **passkeys** and
-**invitations** switched on per app.
+Today it ships **accounts** (email + password, with **passkeys**,
+**invitations** and **Turnstile** switched on per app) and **analytics**
+(PostHog: product events, error tracking, feature flags, behind a relay on
+the app's own origin).
 
 | Feature | Flag | Default |
 |---|---|---|
@@ -173,6 +175,56 @@ RailsPlatform::VerifiesCaptcha` and `helper RailsPlatform::CaptchaHelper` in
 the controller, `<%= rails_platform_captcha_widget %>` in the form and
 `captcha_valid?` in the action.
 
+## Analytics (PostHog)
+
+On as soon as the app has a project key (`POSTHOG_API_KEY`, or
+`config.posthog_api_key`); `config.analytics = false` (or a lambda) turns it
+off. Region: `POSTHOG_HOST`, PostHog's EU cloud by default.
+
+```erb
+<%# app/views/layouts/application.html.erb %>
+<%= tag.body data: rails_platform_analytics_data do %>
+  ...
+<% end %>
+```
+
+```ruby
+# Server events and feature flags
+RailsPlatform::Analytics.capture(current_user, :document_uploaded, kind: "pdf")
+RailsPlatform::Analytics.feature_enabled?(:new_dashboard, current_user)
+
+# CSP violation reports, through the relay
+policy.report_uri RailsPlatform::Analytics.csp_report_uri if RailsPlatform::Analytics.configured?
+```
+
+What the engine sets up:
+
+- **posthog-js**, vendored (full no-external build), loaded on demand only
+  when PostHog is on, talking to PostHog through `/relay` on the app's own
+  origin (`config.analytics_relay_path`), so ad blockers and the CSP need no
+  third-party host. No session recording, autocapture, heatmaps or dead
+  clicks, whatever the project's settings in PostHog say.
+- **The relay** reaches only PostHog's two hosts and sends no cookies. It
+  serves remote config for this app's project key only, and everything
+  outside PostHog's static files comes back as JSON or plain text with
+  `nosniff`, so nothing PostHog hosts for other customers can run or
+  render on the app's origin.
+- **Error tracking** through posthog-rails: unhandled exceptions and
+  `Rails.error` reports, each failed job captured once.
+- **Privacy**: users are known only by `analytics_id`, an HMAC of their id;
+  every event, in the browser and on the server, goes through the same
+  scrubber (emails, CPF/CNPJ, cards, amounts, tokens, names; URLs reduced to
+  their shape). Add the app's own with `config.analytics_sensitive_keys`
+  and `config.analytics_masked_path_segments`.
+- **Account events** (`sign_in`, `sign_up`, `sign_out`, `password_reset`)
+  captured automatically; `config.analytics_auth_events = false` to skip.
+
+`analytics_id` is derived with `config.analytics_id_salt`. An app that
+already identifies people in PostHog under a salt of its own sets it
+there, so they carry over unchanged. An app that moves its PostHog setup
+here deletes its own analytics classes, relay route, initializer and
+vendored posthog-js.
+
 ## Invitations
 
 ```sh
@@ -203,12 +255,14 @@ PR. Breaking changes bump the minor version while below 1.0.
 ## Roadmap
 
 1. Accounts engine (this release).
-2. Shared CI and deploy workflows (`workflow_call`) and the bundle action.
-3. Shared RuboCop config (`inherit_gem`), `puma.rb` and baseline
-   initializers (rack-attack, PostHog).
-4. A `rails new -m` template for new apps.
+2. Analytics (PostHog).
+3. Shared CI and deploy workflows (`workflow_call`) and the bundle action.
+4. Shared RuboCop config (`inherit_gem`), `puma.rb` and baseline
+   initializers (rack-attack).
+5. A `rails new -m` template for new apps.
 
 ## License
 
 [MIT](LICENSE). Built for its author's own apps and shared as is: no
-warranty, no support, and it may change without notice.
+warranty, no support, and it may change without notice. The vendored
+posthog-js (`vendor/javascript`) keeps its own license, Apache-2.0 and MIT.
