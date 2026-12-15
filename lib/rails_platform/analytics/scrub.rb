@@ -16,7 +16,8 @@ module RailsPlatform
     #   segments the app lists in config.analytics_masked_path_segments;
     # - masks, in every other string (exception messages included), the
     #   app's config.analytics_text_masks first, then emails, CPF, CNPJ,
-    #   card numbers, long digit runs, money amounts and tokens.
+    #   card numbers, phone numbers, CEPs, long digit runs, money amounts and
+    #   tokens.
     # Ids PostHog needs to stitch events together (session, device, distinct
     # id), user agents, library versions and stack traces pass untouched.
     module Scrub
@@ -54,6 +55,8 @@ module RailsPlatform
         [ /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/, "[CPF]" ],
         [ /R\$\s*-?\s*\d[\d.,]*/, "[AMOUNT]" ],
         [ /(?:\d{4}[ -]?){3}\d{1,4}/, "[CARD]" ],
+        [ /(?:(?:\+55\s?)?\(?\b\d{2}\)?[\s-]?)?\b9?\d{4}-\d{4}\b/, "[PHONE]" ],
+        [ /\b\d{5}-\d{3}\b/, "[CEP]" ],
         [ /\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/, "[AMOUNT]" ],
         [ /\d+\.\d{2}(?![.\d])/, "[AMOUNT]" ],
         [ /\d{4,}-\d{1,2}|\d{5,}/, "[NUMBER]" ]

@@ -309,7 +309,7 @@ What the engine sets up:
   `Rails.error` reports, each failed job captured once.
 - **Privacy**: users are known only by `analytics_id`, an HMAC of their id;
   every event, in the browser and on the server, goes through the same
-  scrubber (emails, CPF/CNPJ, cards, amounts, tokens, names; URLs reduced to
+  scrubber (emails, CPF/CNPJ, cards, phones, CEPs, amounts, tokens, names; URLs reduced to
   their shape). Add the app's own with `config.analytics_sensitive_keys`,
   `config.analytics_masked_path_segments` and `config.analytics_text_masks`
   (`{ "regex source" => "[REPLACEMENT]" }`, applied before the defaults to

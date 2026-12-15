@@ -16,7 +16,7 @@ class AnalyticsScrubParityTest < ActiveSupport::TestCase
       "$pathname" => "/payables/7654321",
       "$ip" => "203.0.113.7", "title" => "John's trophies",
       "email" => "maria@example.com", "handle" => "john", "amount_cents" => 1234, "kind" => "pdf",
-      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111, player PLR-AB12CD",
+      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111, call (11) 98765-4321 at CEP 01310-100, player PLR-AB12CD",
       "$set_once" => { "$initial_person_info" => { "u" => "https://app.example.com/invitations/AbCdEf123456AbCdEf123456?x=1" } },
       "$session_id" => "019b0c1e-aaaa-7abc-9def-a1b2c3d4e5f6", "$lib_version" => "1.458.9"
     }

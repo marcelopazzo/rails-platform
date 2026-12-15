@@ -119,6 +119,12 @@ class AnalyticsScrubTest < ActiveSupport::TestCase
     end
   end
 
+  test "masks phone numbers and CEPs" do
+    text = "ligue (11) 98765-4321, +55 21 3456-7890 ou 98765-4321; CEP 01310-100"
+
+    assert_equal "ligue [PHONE], [PHONE] ou [PHONE]; CEP [CEP]", Scrub.text(text)
+  end
+
   test "the app adds its own text masks, ahead of the defaults" do
     with_config(analytics_text_masks: { "\\bPLR-[A-Z0-9]{6}\\b" => "[PLAYER]" }) do
       properties = Scrub.call({ properties: { "$exception_message" => "no player PLR-AB12CD (maria@example.com)" } })[:properties]
