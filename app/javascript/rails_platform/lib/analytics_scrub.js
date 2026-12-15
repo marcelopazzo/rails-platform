@@ -22,6 +22,7 @@ const SENSITIVE_KEYS = [
 const UNTOUCHED_KEYS = new Set([
   "token", "distinct_id", "$device_id", "$session_id", "$window_id", "$insert_id", "$anon_distinct_id",
   "$user_agent", "$raw_user_agent", "$lib", "$lib_version", "$exception_fingerprint",
+  "$pageview_id", "$prev_pageview_id", "$feature_flag_request_id", "$user_id", "$trace_id", "$span_id",
   "stacktrace"
 ])
 
@@ -36,8 +37,8 @@ const TEXT_MASKS = [
   [/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, "[CPF]"],
   [/R\$\s*-?\s*\d[\d.,]*/g, "[AMOUNT]"],
   [/(?:\d{4}[ -]?){3}\d{1,4}/g, "[CARD]"],
-  [/(?:(?:\+55\s?)?\(?\b\d{2}\)?[\s-]?)?\b9?\d{4}-\d{4}\b/g, "[PHONE]"],
-  [/\b\d{5}-\d{3}\b/g, "[CEP]"],
+  [/(?<!\d)(?:(?:\+55\s?)?\(?\d{2}\)?[\s-]?)?(?:9\s?)?\d{4}[\s-]\d{4}(?!\d)/g, "[PHONE]"],
+  [/(?<!\d)\d{5}-\d{3}(?!\d)/g, "[CEP]"],
   [/\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/g, "[AMOUNT]"],
   [/\d+\.\d{2}(?![.\d])/g, "[AMOUNT]"],
   [/\d{4,}-\d{1,2}|\d{5,}/g, "[NUMBER]"]
@@ -52,7 +53,14 @@ let textMasks = TEXT_MASKS
 export function configure({ sensitiveKeys = [], maskedSegments: segments = {}, textMasks: masks = {} } = {}) {
   sensitiveKey = new RegExp(SENSITIVE_KEYS.concat(sensitiveKeys).join("|"), "i")
   maskedSegments = segments
-  textMasks = Object.entries(masks).map(([source, replacement]) => [new RegExp(source, "g"), replacement]).concat(TEXT_MASKS)
+  textMasks = Object.entries(masks).flatMap(([source, replacement]) => {
+    try {
+      return [[new RegExp(source, "g"), replacement]]
+    } catch {
+      console.warn(`analytics: skipping text mask ${source}, not a valid JavaScript regex`)
+      return []
+    }
+  }).concat(TEXT_MASKS)
 }
 
 function isSensitiveKey(name) {

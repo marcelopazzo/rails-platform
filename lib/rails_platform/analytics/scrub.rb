@@ -19,7 +19,7 @@ module RailsPlatform
     #   card numbers, phone numbers, CEPs, long digit runs, money amounts and
     #   tokens.
     # Ids PostHog needs to stitch events together (session, device, distinct
-    # id), user agents, library versions and stack traces pass untouched.
+    # id, page view), user agents, library versions and stack traces pass untouched.
     module Scrub
       FILTERED = "[FILTERED]".freeze
 
@@ -41,6 +41,7 @@ module RailsPlatform
       UNTOUCHED_KEYS = %w[
         distinct_id $device_id $session_id $window_id $insert_id $anon_distinct_id
         $user_agent $raw_user_agent $lib $lib_version $exception_fingerprint
+        $pageview_id $prev_pageview_id $feature_flag_request_id $user_id $trace_id $span_id
         stacktrace
       ].freeze
 
@@ -55,8 +56,8 @@ module RailsPlatform
         [ /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/, "[CPF]" ],
         [ /R\$\s*-?\s*\d[\d.,]*/, "[AMOUNT]" ],
         [ /(?:\d{4}[ -]?){3}\d{1,4}/, "[CARD]" ],
-        [ /(?:(?:\+55\s?)?\(?\b\d{2}\)?[\s-]?)?\b9?\d{4}-\d{4}\b/, "[PHONE]" ],
-        [ /\b\d{5}-\d{3}\b/, "[CEP]" ],
+        [ /(?<!\d)(?:(?:\+55\s?)?\(?\d{2}\)?[\s-]?)?(?:9\s?)?\d{4}[\s-]\d{4}(?!\d)/, "[PHONE]" ],
+        [ /(?<!\d)\d{5}-\d{3}(?!\d)/, "[CEP]" ],
         [ /\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/, "[AMOUNT]" ],
         [ /\d+\.\d{2}(?![.\d])/, "[AMOUNT]" ],
         [ /\d{4,}-\d{1,2}|\d{5,}/, "[NUMBER]" ]
@@ -69,7 +70,7 @@ module RailsPlatform
         return event unless event.is_a?(Hash)
 
         event = event.dup
-        [ :properties, "properties" ].each do |field|
+        [ :properties, "properties", :$set, "$set", :$set_once, "$set_once" ].each do |field|
           event[field] = scrub_hash(event[field]) if event[field].is_a?(Hash)
         end
         event

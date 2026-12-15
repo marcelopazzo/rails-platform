@@ -61,6 +61,20 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "a referer whose path reads as another host is not returned to" do
+    delete other_sessions_path, headers: { "Referer" => "http://www.example.com//elsewhere.example/about" }
+
+    sign_in_as users(:one)
+    assert_redirected_to root_url
+  end
+
+  test "a page whose path reads as another host is not returned to" do
+    get "//elsewhere.example/about"
+
+    sign_in_as users(:one)
+    assert_redirected_to root_url
+  end
+
   test "the return path stays on this site whatever host the request named" do
     get root_path(q: "x"), headers: { "Host" => "elsewhere.example" }
     host! "www.example.com"

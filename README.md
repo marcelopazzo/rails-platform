@@ -163,7 +163,9 @@ end
 **Tables that already exist.** The create migrations skip tables already
 there, so an app with its own sessions, passkeys or invitations renames
 them to `rails_platform_*` in a migration that runs first, and keeps its
-rows.
+rows. A skipped table gets none of the engine's columns or indexes, so that
+migration also brings the renamed table to the engine's shape (compare with
+the create migration) and drops indexes the engine would add again.
 
 **Extra work on account events.** The notifications are synchronous, so
 cleanup that must happen with the event goes in a subscriber, e.g. revoking
@@ -314,7 +316,9 @@ What the engine sets up:
   `config.analytics_masked_path_segments` and `config.analytics_text_masks`
   (`{ "regex source" => "[REPLACEMENT]" }`, applied before the defaults to
   every string; the sources run in the browser too, so keep to syntax Ruby
-  and JavaScript share).
+  and JavaScript share: no flags or inline `(?i)` (write `[Aa]`), no `\A`
+  / `\z`, and `\b` and `\d` only around ASCII; the browser skips a source
+  it cannot compile).
 - **Account events** (`sign_in`, `sign_up`, `sign_out`, `password_reset`)
   captured automatically; `config.analytics_auth_events = false` to skip.
 

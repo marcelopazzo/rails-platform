@@ -16,9 +16,9 @@ class AnalyticsScrubParityTest < ActiveSupport::TestCase
       "$pathname" => "/payables/7654321",
       "$ip" => "203.0.113.7", "title" => "John's trophies",
       "email" => "maria@example.com", "handle" => "john", "amount_cents" => 1234, "kind" => "pdf",
-      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111, call (11) 98765-4321 at CEP 01310-100, ref id_76543210 or x12345678901, player PLR-AB12CD",
+      "note_text" => "pay R$ 1.234,56 to maria@example.com, card 4111 1111 1111 1111, call (11) 98765-4321 or é98765 4321 at CEP 01310-100 (cepé01310-100), ref id_76543210 or x12345678901, player PLR-AB12CD",
       "$set_once" => { "$initial_person_info" => { "u" => "https://app.example.com/invitations/AbCdEf123456AbCdEf123456?x=1" } },
-      "$session_id" => "019b0c1e-aaaa-7abc-9def-a1b2c3d4e5f6", "$lib_version" => "1.458.9"
+      "$session_id" => "019b0c1e-aaaa-7abc-9def-a1b2c3d4e5f6", "$pageview_id" => "019b0c1e-bbbb-7abc-9def-a1b2c3d4e5f6", "$lib_version" => "1.458.9"
     }
     masks = { "\\bPLR-[A-Z0-9]{6}\\b" => "[PLAYER]" }
     config = { analytics_sensitive_keys: %w[handle], analytics_masked_path_segments: { "players" => ":handle" }, analytics_text_masks: masks }
@@ -29,6 +29,7 @@ class AnalyticsScrubParityTest < ActiveSupport::TestCase
     assert_equal server, browser
     assert_equal "https://app.example.com/players/:handle/trophies", browser["$current_url"]
     assert_match "player [PLAYER]", browser["note_text"]
+    assert_equal "019b0c1e-bbbb-7abc-9def-a1b2c3d4e5f6", browser["$pageview_id"]
   end
 
   private

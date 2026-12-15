@@ -120,9 +120,9 @@ class AnalyticsScrubTest < ActiveSupport::TestCase
   end
 
   test "masks phone numbers and CEPs" do
-    text = "ligue (11) 98765-4321, +55 21 3456-7890 ou 98765-4321; CEP 01310-100"
+    text = "ligue (11) 98765-4321, +55 21 3456-7890, (11) 98765 4321, 11 9 8765-4321 ou tel98765-4321; CEP 01310-100, cepé01310-100"
 
-    assert_equal "ligue [PHONE], [PHONE] ou [PHONE]; CEP [CEP]", Scrub.text(text)
+    assert_equal "ligue [PHONE], [PHONE], [PHONE], [PHONE] ou tel[PHONE]; CEP [CEP], cepé[CEP]", Scrub.text(text)
   end
 
   test "the app adds its own text masks, ahead of the defaults" do
@@ -143,5 +143,17 @@ class AnalyticsScrubTest < ActiveSupport::TestCase
     assert_equal({ event: "x" }, Scrub.call({ event: "x" }))
     assert_equal({ "properties" => { "email" => "[FILTERED]" } }, Scrub.call({ "properties" => { "email" => "a@b.co" } }))
     assert_nil Scrub.call(nil)
+  end
+
+  test "keeps the ids PostHog pairs page views with and scrubs person properties set at the top level" do
+    event = { event: "$identify", "$set" => { "email" => "maria@example.com" }, "$set_once" => { "plan" => "ana@example.com" },
+      properties: { "$pageview_id" => "019b0c1e-bbbb-7abc-9def-a1b2c3d4e5f6", "$prev_pageview_id" => "019b0c1e-cccc-7abc-9def-a1b2c3d4e5f6" } }
+
+    scrubbed = Scrub.call(event)
+
+    assert_equal({ "email" => "[FILTERED]" }, scrubbed["$set"])
+    assert_equal({ "plan" => "[EMAIL]" }, scrubbed["$set_once"])
+    assert_equal "019b0c1e-bbbb-7abc-9def-a1b2c3d4e5f6", scrubbed[:properties]["$pageview_id"]
+    assert_equal "019b0c1e-cccc-7abc-9def-a1b2c3d4e5f6", scrubbed[:properties]["$prev_pageview_id"]
   end
 end

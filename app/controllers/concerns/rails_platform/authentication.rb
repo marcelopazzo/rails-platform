@@ -58,7 +58,12 @@ module RailsPlatform
           request.headers["X-Sec-Purpose"].blank? && request.headers["Sec-Purpose"].blank?
 
         path = request.get? ? request.fullpath : referring_path
-        path if path && path.bytesize <= RETURN_PATH_MAX_BYTES
+        path if local_path?(path) && path.bytesize <= RETURN_PATH_MAX_BYTES
+      end
+
+      # "/x" only: "//host/x" and "/\host/x" are read by browsers as another site.
+      def local_path?(path)
+        path.is_a?(String) && path.start_with?("/") && !path.match?(%r{\A/[/\\]})
       end
 
       # The page a form was submitted from, when it is on this site.
