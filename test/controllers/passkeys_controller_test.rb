@@ -62,6 +62,33 @@ class PasskeysControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id].blank?
   end
 
+  # These endpoints take JSON from anyone: garbage is refused, never a 500.
+  test "a malformed credential is refused like a bad signature" do
+    @user.passkeys.create!(external_id: "known", public_key: "key", name: "Known")
+    garbage = [
+      "a string", [ 1 ], { id: "known" }, { id: [ "known" ] },
+      { id: "known", rawId: "known", type: "public-key", response: { clientDataJSON: "!!", authenticatorData: "!!", signature: "!!" } }
+    ]
+
+    garbage.each do |credential|
+      post session_passkey_options_path, as: :json
+      post session_passkey_path, params: { credential: }, as: :json
+      assert_response :unprocessable_content, "sign-in with #{credential.inspect}"
+    end
+    post session_passkey_options_path, as: :json
+    post session_passkey_path, params: {}, as: :json
+    assert_response :unprocessable_content
+    assert cookies[:session_id].blank?
+
+    sign_in_as users(:two)
+    (garbage + [ { id: "x", rawId: "x", type: "public-key", response: { clientDataJSON: "!!", attestationObject: "!!" } } ]).each do |credential|
+      post options_passkeys_path, as: :json
+      post passkeys_path, params: { credential: }, as: :json
+      assert_response :unprocessable_content, "registration with #{credential.inspect}"
+    end
+    assert_empty users(:two).passkeys
+  end
+
   test "registration needs an account and a fresh challenge" do
     post options_passkeys_path, as: :json
     assert_redirected_to new_session_path

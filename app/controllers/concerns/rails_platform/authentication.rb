@@ -54,11 +54,15 @@ module RailsPlatform
           root_url
       end
 
+      # The cookie is Secure whenever the request came over HTTPS, without
+      # counting on the host's force_ssl to flag it (plain HTTP in
+      # development still works).
       def start_new_session_for(user)
         user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
           RailsPlatform::Current.session = session
           cookies.signed[RailsPlatform.config.session_cookie] = {
-            value: session.id, httponly: true, same_site: :lax, expires: RailsPlatform.config.session_max_age
+            value: session.id, httponly: true, same_site: :lax, secure: request.ssl?,
+            expires: RailsPlatform.config.session_max_age
           }
         end
       end

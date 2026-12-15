@@ -23,12 +23,14 @@ module RailsPlatform
       challenge = session.delete(:passkey_registration_challenge)
       return render_passkey_failure unless challenge
 
-      credential = relying_party.verify_registration(webauthn_params, challenge, user_verification: true)
+      credential = verified_credential { relying_party.verify_registration(webauthn_params, challenge, user_verification: true) }
+      return render_passkey_failure unless credential
+
       current_user.passkeys.create!(external_id: credential.id, public_key: credential.public_key,
         sign_count: credential.sign_count, name: passkey_name)
       flash[:notice] = t(".added")
       render json: { redirect_url: return_url }
-    rescue WebAuthn::Error, ActiveRecord::RecordInvalid
+    rescue ActiveRecord::RecordInvalid
       render_passkey_failure
     end
 

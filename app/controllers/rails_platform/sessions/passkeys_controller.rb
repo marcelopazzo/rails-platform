@@ -16,19 +16,21 @@ module RailsPlatform
       end
 
       def create
-        passkey = RailsPlatform::Passkey.find_by(external_id: webauthn_params["id"])
+        passkey = RailsPlatform::Passkey.find_by(external_id: webauthn_params["id"].to_s)
         challenge = session.delete(:passkey_authentication_challenge)
         return render_passkey_failure unless passkey && challenge
 
-        credential = relying_party.verify_authentication(webauthn_params, challenge,
-          public_key: passkey.public_key, sign_count: passkey.sign_count, user_verification: true)
+        credential = verified_credential do
+          relying_party.verify_authentication(webauthn_params, challenge,
+            public_key: passkey.public_key, sign_count: passkey.sign_count, user_verification: true)
+        end
+        return render_passkey_failure unless credential
+
         passkey.update!(sign_count: credential.sign_count, last_used_at: Time.current)
         start_new_session_for passkey.user
         RailsPlatform.instrument(:sign_in, user: passkey.user, method: "passkey")
         flash[:notice] = t("rails_platform.sessions.create.signed_in")
         render json: { redirect_url: after_authentication_url }
-      rescue WebAuthn::Error
-        render_passkey_failure
       end
     end
   end

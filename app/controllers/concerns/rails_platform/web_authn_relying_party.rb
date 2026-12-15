@@ -28,8 +28,22 @@ module RailsPlatform
       end
 
       # The browser's PublicKeyCredential JSON, handed to webauthn-ruby for
-      # verification only (never assigned to a model).
-      def webauthn_params = params.require(:credential).to_unsafe_h
+      # verification only (never assigned to a model). Anything that isn't
+      # an object counts as an empty one, and fails verification.
+      def webauthn_params
+        credential = params[:credential]
+        credential.is_a?(ActionController::Parameters) ? credential.to_unsafe_h : {}
+      end
+
+      # The verified credential, or nil when it doesn't verify. These
+      # endpoints take JSON from anyone: besides its own errors,
+      # webauthn-ruby raises whatever decoding garbage raises (a missing
+      # field, bad base64, a wrong type), and all of it is the same refusal.
+      def verified_credential
+        yield
+      rescue WebAuthn::Error, ArgumentError, TypeError, NoMethodError, KeyError
+        nil
+      end
 
       def require_passkeys_enabled
         head :not_found unless RailsPlatform.config.passkeys

@@ -29,6 +29,24 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ { user: users(:one), method: "password" } ], events
   end
 
+  test "the session cookie is HttpOnly, SameSite=Lax, and Secure over HTTPS" do
+    https!
+    post session_path, params: { email_address: users(:one).email_address, password: PASSWORD }
+    cookie = Array(response.headers["Set-Cookie"]).join("\n").lines.find { |line| line.start_with?("session_id=") }
+
+    assert_match(/; secure/i, cookie)
+    assert_match(/; httponly/i, cookie)
+    assert_match(/; samesite=lax/i, cookie)
+
+    # Plain HTTP (development) still gets its cookie, without the flag.
+    https!(false)
+    reset!
+    post session_path, params: { email_address: users(:one).email_address, password: PASSWORD }
+    cookie = Array(response.headers["Set-Cookie"]).join("\n").lines.find { |line| line.start_with?("session_id=") }
+    assert cookie
+    assert_no_match(/; secure/i, cookie)
+  end
+
   test "refuses a wrong password, keeping the address typed" do
     post session_path, params: { email_address: "one@example.com", password: "wrong password" }
 
