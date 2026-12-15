@@ -44,6 +44,20 @@ module RailsPlatform
       end
     end
 
+    # The account's only identity in analytics (PostHog's distinct_id, in
+    # the browser and on the server): an HMAC of the id under a key derived
+    # from secret_key_base (config.analytics_id_salt), so it is stable,
+    # reveals nothing and can't be linked back without the app's secret.
+    def analytics_id
+      OpenSSL::HMAC.hexdigest("SHA256", Authenticatable.analytics_key, id.to_s)
+    end
+
+    def self.analytics_key
+      salt = RailsPlatform.config.analytics_id_salt
+      @analytics_keys ||= {}
+      @analytics_keys[salt] ||= Rails.application.key_generator.generate_key(salt, 32)
+    end
+
     def email_confirmed? = email_confirmed_at.present?
 
     # What the browser that set an unconfirmed account's password keeps in

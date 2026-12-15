@@ -27,9 +27,52 @@ module RailsPlatform
       app.config.filter_redirect << RailsPlatform::FilterTokenPaths::TOKEN_PATH
     end
 
-    # The passkey and captcha Stimulus controllers, for hosts on importmap + propshaft.
+    # The posthog-js relay, outside any locale scope. A neutral path: ad
+    # block lists catch /posthog, /analytics and /tracking.
+    initializer "rails_platform.analytics_routes" do |app|
+      app.routes.prepend do
+        match "#{RailsPlatform.config.analytics_relay_path.delete_prefix("/")}/*path" => "rails_platform/analytics_relay#forward",
+          via: %i[get post], format: false, as: :rails_platform_analytics_relay
+      end
+    end
+
+    # Error tracking: unhandled exceptions in requests, jobs and runners,
+    # plus everything reported to Rails.error. Exceptions a controller
+    # rescues are expected outcomes and stay out. The Active Job
+    # instrumentation stays off: Solid Queue runs jobs inside the Rails
+    # executor, which already reports a failed job to Rails.error, so it
+    # would capture the same exception twice. Users are known only by their
+    # analytics_id. Nothing is sent until Analytics.start! runs PostHog.init.
+    initializer "rails_platform.posthog" do
+      PostHog::Rails.configure do |config|
+        config.auto_capture_exceptions = true
+        config.report_rescued_exceptions = false
+        config.auto_instrument_active_job = false
+        config.capture_user_context = true
+        config.current_user_resolver = proc { RailsPlatform::Current.user }
+        config.user_id_method = :analytics_id
+        config.use_tracing_headers = false
+      end
+    end
+
+    # The captcha widget and the analytics <body> data, in every view.
+    initializer "rails_platform.helpers" do
+      ActiveSupport.on_load(:action_controller_base) do
+        helper RailsPlatform::CaptchaHelper, RailsPlatform::AnalyticsHelper
+      end
+    end
+
+    config.after_initialize do
+      RailsPlatform::Analytics.start!
+      RailsPlatform::Analytics::AuthEvents.subscribe
+    end
+
+    # The Stimulus controllers and posthog-js, for hosts on importmap + propshaft.
     initializer "rails_platform.assets" do |app|
-      app.config.assets.paths << root.join("app/javascript") if app.config.respond_to?(:assets)
+      if app.config.respond_to?(:assets)
+        app.config.assets.paths << root.join("app/javascript")
+        app.config.assets.paths << root.join("vendor/javascript")
+      end
     end
 
     initializer "rails_platform.importmap", before: "importmap" do |app|

@@ -22,7 +22,7 @@
     <%= stylesheet_link_tag :app %>
   </head>
 
-  <body>
+  <%= tag.body data: rails_platform_analytics_data do %>
     <%= yield %>
-  </body>
+  <% end %>
 </html>

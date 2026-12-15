@@ -25,6 +25,15 @@ module RailsPlatformTestHelpers
   end
 end
 
+# Records analytics events instead of sending them.
+class FakeAnalyticsClient
+  attr_reader :events
+
+  def initialize = @events = []
+  def capture(user, event, properties) = @events << [ user, event, properties ]
+  def feature_enabled?(flag, _user) = flag == "beta"
+end
+
 class ActiveSupport::TestCase
   include RailsPlatformTestHelpers
   include ActionMailer::TestHelper
