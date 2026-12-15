@@ -1,7 +1,7 @@
 // Browser twin of lib/rails_platform/analytics/scrub.rb: strips personal
 // and financial data from every posthog-js event before it is sent. Keep
-// the two in step (same keys, same masks). The app's extra keys and masked
-// path segments arrive through configure().
+// the two in step (same keys, same masks). The app's extra keys, masked
+// path segments and text masks arrive through configure().
 
 const FILTERED = "[FILTERED]"
 
@@ -22,6 +22,7 @@ const SENSITIVE_KEYS = [
 const UNTOUCHED_KEYS = new Set([
   "token", "distinct_id", "$device_id", "$session_id", "$window_id", "$insert_id", "$anon_distinct_id",
   "$user_agent", "$raw_user_agent", "$lib", "$lib_version", "$exception_fingerprint",
+  "$pageview_id", "$prev_pageview_id", "$feature_flag_request_id", "$user_id", "$trace_id", "$span_id",
   "stacktrace"
 ])
 
@@ -29,25 +30,37 @@ const URL_KEY = /url|href|pathname|referr?er|^\$request_path$/i
 
 const TEXT_MASKS = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]"],
-  [/\bBearer\s+\S+/gi, "Bearer [TOKEN]"],
-  [/\b(?:phx|phc|sk|pk)_[A-Za-z0-9]+/g, "[TOKEN]"],
-  [/\b[A-Za-z0-9_-]{32,}\b/g, "[TOKEN]"],
-  [/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, "[CNPJ]"],
-  [/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF]"],
+  [/Bearer\s+\S+/gi, "Bearer [TOKEN]"],
+  [/(?:phx|phc|sk|pk)_[A-Za-z0-9]+/g, "[TOKEN]"],
+  [/[A-Za-z0-9_-]{32,}/g, "[TOKEN]"],
+  [/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g, "[CNPJ]"],
+  [/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, "[CPF]"],
   [/R\$\s*-?\s*\d[\d.,]*/g, "[AMOUNT]"],
-  [/\b(?:\d{4}[ -]?){3}\d{1,4}\b/g, "[CARD]"],
-  [/\b\d{1,3}(?:\.\d{3})+,\d{2}\b|\b\d+,\d{2}\b/g, "[AMOUNT]"],
-  [/\b\d+\.\d{2}\b(?![.\d])/g, "[AMOUNT]"],
-  [/\b\d{4,}-\d{1,2}\b|\b\d{5,}\b/g, "[NUMBER]"]
+  [/(?:\d{4}[ -]?){3}\d{1,4}/g, "[CARD]"],
+  [/(?<!\d)(?:(?:\+55\s?)?\(?\d{2}\)?[\s-]?)?(?:9\s?)?\d{4}[\s-]\d{4}(?!\d)/g, "[PHONE]"],
+  [/(?<!\d)\d{5}-\d{3}(?!\d)/g, "[CEP]"],
+  [/\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/g, "[AMOUNT]"],
+  [/\d+\.\d{2}(?![.\d])/g, "[AMOUNT]"],
+  [/\d{4,}-\d{1,2}|\d{5,}/g, "[NUMBER]"]
 ]
 
 let sensitiveKey = new RegExp(SENSITIVE_KEYS.join("|"), "i")
 let maskedSegments = {}
+let textMasks = TEXT_MASKS
 
-// The app's config.analytics_sensitive_keys and analytics_masked_path_segments.
-export function configure({ sensitiveKeys = [], maskedSegments: segments = {} } = {}) {
+// The app's config.analytics_sensitive_keys, analytics_masked_path_segments
+// and analytics_text_masks (ahead of the defaults, as on the server).
+export function configure({ sensitiveKeys = [], maskedSegments: segments = {}, textMasks: masks = {} } = {}) {
   sensitiveKey = new RegExp(SENSITIVE_KEYS.concat(sensitiveKeys).join("|"), "i")
   maskedSegments = segments
+  textMasks = Object.entries(masks).flatMap(([source, replacement]) => {
+    try {
+      return [[new RegExp(source, "g"), replacement]]
+    } catch {
+      console.warn(`analytics: skipping text mask ${source}, not a valid JavaScript regex`)
+      return []
+    }
+  }).concat(TEXT_MASKS)
 }
 
 function isSensitiveKey(name) {
@@ -62,7 +75,7 @@ function pathSegment(segment) {
 }
 
 export function scrubText(value) {
-  return TEXT_MASKS.reduce((masked, [pattern, replacement]) => masked.replace(pattern, replacement), value)
+  return textMasks.reduce((masked, [pattern, replacement]) => masked.replace(pattern, replacement), value)
 }
 
 // "https://host/payables/123/edit?x=1#y" -> "https://host/payables/:id/edit"

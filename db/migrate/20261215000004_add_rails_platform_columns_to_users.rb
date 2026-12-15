@@ -21,9 +21,8 @@ class AddRailsPlatformColumnsToUsers < ActiveRecord::Migration[8.1]
     add_index :users, :invitation_id unless index_exists?(:users, :invitation_id)
   end
 
-  # Takes back only the columns no app had before the engine; the address
-  # and password stay, since they hold every account.
+  # Rolling back leaves the columns: the app may have had them before, and
+  # they hold its accounts. Remove them by hand if they must go.
   def down
-    COLUMNS.each_key { |name| remove_column :users, name if column_exists?(:users, name) }
   end
 end

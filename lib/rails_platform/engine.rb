@@ -28,11 +28,12 @@ module RailsPlatform
     end
 
     # The posthog-js relay, outside any locale scope. A neutral path: ad
-    # block lists catch /posthog, /analytics and /tracking.
+    # block lists catch /posthog, /analytics and /tracking. Not drawn when
+    # analytics is off for good, or when the host draws it itself.
     initializer "rails_platform.analytics_routes" do |app|
       app.routes.prepend do
-        match "#{RailsPlatform.config.analytics_relay_path.delete_prefix("/")}/*path" => "rails_platform/analytics_relay#forward",
-          via: %i[get post], format: false, as: :rails_platform_analytics_relay
+        config = RailsPlatform.config
+        rails_platform_analytics_relay if config.analytics != false && config.analytics_relay_route
       end
     end
 
@@ -43,13 +44,17 @@ module RailsPlatform
     # executor, which already reports a failed job to Rails.error, so it
     # would capture the same exception twice. Users are known only by their
     # analytics_id. Nothing is sent until Analytics.start! runs PostHog.init.
+    # Left alone when analytics is off for good, so a host with its own
+    # posthog-rails setup keeps it.
     initializer "rails_platform.posthog" do
+      next if RailsPlatform.config.analytics == false
+
       PostHog::Rails.configure do |config|
         config.auto_capture_exceptions = true
         config.report_rescued_exceptions = false
         config.auto_instrument_active_job = false
         config.capture_user_context = true
-        config.current_user_resolver = proc { RailsPlatform::Current.user }
+        config.current_user_resolver = proc { RailsPlatform.config.analytics_current_user&.call }
         config.user_id_method = :analytics_id
         config.use_tracing_headers = false
       end

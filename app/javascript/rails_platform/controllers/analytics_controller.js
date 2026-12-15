@@ -7,13 +7,13 @@ import { start, identify } from "rails_platform/lib/analytics"
 export default class extends Controller {
   static values = {
     key: String, host: String, uiHost: String, distinctId: String,
-    surveys: Boolean, sensitiveKeys: Array, maskedSegments: Object
+    surveys: Boolean, sensitiveKeys: Array, maskedSegments: Object, textMasks: Object
   }
 
   connect() {
     start({
       key: this.keyValue, host: this.hostValue, uiHost: this.uiHostValue, surveys: this.surveysValue,
-      sensitiveKeys: this.sensitiveKeysValue, maskedSegments: this.maskedSegmentsValue
+      sensitiveKeys: this.sensitiveKeysValue, maskedSegments: this.maskedSegmentsValue, textMasks: this.textMasksValue
     })
       .then((posthog) => identify(posthog, this.distinctIdValue))
       .catch((error) => console.warn("[analytics] posthog-js failed to start", error))

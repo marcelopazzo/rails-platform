@@ -39,7 +39,7 @@ module RailsPlatform
         forget_email_confirmation
         start_new_session_for @user
         RailsPlatform.instrument(:sign_up, user: @user, method: "password")
-        redirect_to after_authentication_url, notice: t("rails_platform.registrations.create.welcome")
+        redirect_to after_sign_up_url, notice: t("rails_platform.registrations.create.welcome")
       end
 
       def set_user

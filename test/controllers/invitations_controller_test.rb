@@ -19,6 +19,17 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal invitation, User.find_by!(email_address: "friend@example.com").invitation
   end
 
+  test "after_sign_up_url sends new accounts somewhere else than sign-in does" do
+    invitation = RailsPlatform::Invitation.email!(email: "friend@example.com")
+    get root_path
+
+    with_config(after_sign_up_url: -> { about_url }, after_sign_in_url: -> { root_url }) do
+      accept invitation, "friend@example.com"
+    end
+
+    assert_redirected_to about_url
+  end
+
   test "with another address the account confirms its email first" do
     invitation = RailsPlatform::Invitation.link!(max_uses: 5)
 
@@ -45,6 +56,27 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
 
     get invitation_path(token: "unknown")
     assert_redirected_to new_session_path
+  end
+
+  test "a refused invitation goes where closed sign-up goes, but only while sign-up is closed" do
+    with_config(registration_closed_url: -> { about_url }) do
+      with_config(invite_only: true) do
+        get invitation_path(token: "unknown")
+        assert_redirected_to about_url
+        assert_equal I18n.t("rails_platform.invitations.unusable"), flash[:alert]
+
+        I18n.backend.store_translations(:en, rails_platform: { invitations: { unusable_closed: "Join the waitlist." } })
+        get invitation_path(token: "unknown")
+        assert_equal "Join the waitlist.", flash[:alert], "the app's own text while sign-up is closed"
+      ensure
+        I18n.backend.reload!
+      end
+
+      with_config(invite_only: false, registration: true) do
+        get invitation_path(token: "unknown")
+        assert_redirected_to new_session_path
+      end
+    end
   end
 
   test "answers 404 while invitations are off" do

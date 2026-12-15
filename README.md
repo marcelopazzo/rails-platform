@@ -66,6 +66,8 @@ They create `rails_platform_sessions`, `rails_platform_passkeys` and
 (`email_address`, `password_digest`, `webauthn_id`, `email_confirmed_at`,
 `email_confirmation_sent_at`, `invitation_id`). An app whose users table
 calls the address `email` renames it to `email_address` first.
+Rolling them back leaves the tables and columns in place: they may be the
+app's own from before, and they hold its accounts.
 
 Every controller now requires a signed-in account; public ones call
 `allow_unauthenticated_access`. Controllers and views get `current_user`
@@ -100,6 +102,93 @@ in the same deploy, before sign-up opens:
   `/email_confirmations/<token>`) in the request line and in logged
   redirects, wherever the routes are mounted.
 
+### Fitting into an app that already has accounts
+
+**Routes in pieces.** `rails_platform_routes` takes route groups
+(`sessions`, `other_sessions`, `registration`, `passwords`,
+`email_confirmations`, `invitations`, `passkeys`) with `only:` or `except:`,
+so an app can serve sign-in on a second host and the rest on its main one:
+
+```ruby
+constraints(SecondHost) { rails_platform_routes only: :sessions }
+constraints(MainHost) { rails_platform_routes except: :sessions }
+```
+
+**The analytics relay** is drawn by the engine at
+`config.analytics_relay_path`, outside any scope, unless
+`config.analytics = false`. To put it under a constraint of the app's,
+set `config.analytics_relay_route = false` and draw it there with
+`rails_platform_analytics_relay`. With `config.analytics = false` the
+engine also leaves posthog-rails alone, so an app keeps its own PostHog
+setup until it moves to the engine's.
+
+**The app's own `Current`.** The signed-in session lives in
+`RailsPlatform::Current`. An app whose code reads `Current.user` points it
+there:
+
+```ruby
+class Current < ActiveSupport::CurrentAttributes
+  def session = RailsPlatform::Current.session
+  def user = RailsPlatform::Current.user
+end
+```
+
+**Outside controllers.** `RailsPlatform::Session.from_cookies(cookie_jar)`
+returns the active session a request's cookie points to:
+
+```ruby
+# app/channels/application_cable/connection.rb
+def connect
+  self.current_user = RailsPlatform::Session.from_cookies(cookies)&.user || reject_unauthorized_connection
+end
+
+# config/routes.rb: an admin-only mount
+constraints ->(request) { RailsPlatform::Session.from_cookies(request.cookie_jar)&.user&.admin? } do
+  mount MissionControl::Jobs::Engine, at: "/jobs"
+end
+```
+
+**OAuth providers** (Doorkeeper) sign the resource owner in the same way:
+
+```ruby
+resource_owner_authenticator do
+  RailsPlatform::Session.from_cookies(cookies)&.user || begin
+    session[:return_to_after_authenticating] = request.fullpath
+    redirect_to(new_session_url)
+    nil
+  end
+end
+```
+
+**Tables that already exist.** The create migrations skip tables already
+there, so an app with its own sessions, passkeys or invitations renames
+them to `rails_platform_*` in a migration that runs first, and keeps its
+rows. A skipped table gets none of the engine's columns or indexes, so that
+migration also brings the renamed table to the engine's shape (compare with
+the create migration) and drops indexes the engine would add again.
+
+**Extra work on account events.** The notifications are synchronous, so
+cleanup that must happen with the event goes in a subscriber, e.g. revoking
+OAuth grants on a password reset, or joining a pending team invitation on
+sign-up:
+
+```ruby
+ActiveSupport::Notifications.subscribe("password_reset.rails_platform") do |event|
+  OauthGrant.revoke_all_for!(event.payload[:user])
+end
+
+ActiveSupport::Notifications.subscribe("sign_up.rails_platform") do |event|
+  user = event.payload[:user]
+  TeamInvitation.pending.find_by(email: user.email_address)&.accept!(user)
+end
+```
+
+**Where sign-in returns.** Only a page the browser navigated to is
+remembered: the page itself for an HTML GET, or for a form submitted from a
+page of this site, that page (never fetches, Turbo Frames, prefetches or
+very long URLs). Only its path is kept, so the return always stays on the
+host the visitor signed in on.
+
 ### Passkeys in the browser
 
 The Stimulus controller is pinned by the engine as
@@ -126,13 +215,18 @@ them by adding to `app/assets/tailwind/application.css`:
 @import "../builds/tailwind/rails_platform";
 ```
 
+Link the app's stylesheets by name (`stylesheet_link_tag "tailwind",
+"application"`): `stylesheet_link_tag :app` links every file in
+`app/assets/builds`, the engine's Tailwind entry point included, whose
+`@import` the browser can't resolve.
+
 ## Making it look like each app
 
 The engine's controllers inherit the app's `ApplicationController` (and
 mailers its `ApplicationMailer`), so pages render in the app's layout. To
 restyle a page, copy it to the same path in the app
 (`app/views/rails_platform/sessions/new.html.erb`) and edit it. Texts are
-in `config/locales` (`en`, `pt-BR`) under `rails_platform.*`, and an app
+in `config/locales` (`en`, `pt-BR`, `es`, `fr`) under `rails_platform.*`, and an app
 overrides any key in its own locale files.
 
 ## Hooks
@@ -140,6 +234,8 @@ overrides any key in its own locale files.
 | Need | How |
 |---|---|
 | Where sign-in lands | `config.after_sign_in_url = -> { dashboard_url }` |
+| Where a new account lands | `config.after_sign_up_url = -> { onboarding_url }` |
+| Where sign-out lands | `config.after_sign_out_url = -> { root_url }` |
 | Closed sign-up goes elsewhere (a waitlist) | `config.registration_closed_url = -> { waitlist_url }` |
 | Another captcha instead of Turnstile | `config.captcha_verifier = -> { my_check_ok? }`, plus its widget in `app/views/rails_platform/shared/_captcha.html.erb` |
 | Skip an app gate on the account pages | `config.skip_callbacks = %i[require_invite_only_sign_in]` |
@@ -215,11 +311,19 @@ What the engine sets up:
   `Rails.error` reports, each failed job captured once.
 - **Privacy**: users are known only by `analytics_id`, an HMAC of their id;
   every event, in the browser and on the server, goes through the same
-  scrubber (emails, CPF/CNPJ, cards, amounts, tokens, names; URLs reduced to
-  their shape). Add the app's own with `config.analytics_sensitive_keys`
-  and `config.analytics_masked_path_segments`.
+  scrubber (emails, CPF/CNPJ, cards, phones, CEPs, amounts, tokens, names; URLs reduced to
+  their shape). Add the app's own with `config.analytics_sensitive_keys`,
+  `config.analytics_masked_path_segments` and `config.analytics_text_masks`
+  (`{ "regex source" => "[REPLACEMENT]" }`, applied before the defaults to
+  every string; the sources run in the browser too, so keep to syntax Ruby
+  and JavaScript share: no flags or inline `(?i)` (write `[Aa]`), no `\A`
+  / `\z`, and `\b` and `\d` only around ASCII; the browser skips a source
+  it cannot compile).
 - **Account events** (`sign_in`, `sign_up`, `sign_out`, `password_reset`)
   captured automatically; `config.analytics_auth_events = false` to skip.
+- **Who an error happened to**: the signed-in user by default. An app that
+  also authenticates API tokens sets `config.analytics_current_user` to a
+  lambda returning that user as well.
 
 `analytics_id` is derived with `config.analytics_id_salt`. An app that
 already identifies people in PostHog under a salt of its own sets it
@@ -237,6 +341,11 @@ bin/rails rails_platform:prune_sessions   # schedule daily
 
 Or from code: `RailsPlatform::Invitation.email!(email:, created_by:)` and
 `RailsPlatform::Invitation.link!(max_uses:, valid_days:)`.
+
+A spent, revoked or unknown link goes to sign-in on an open site. While
+sign-up is closed it goes to `registration_closed_url`, with the app's
+`rails_platform.invitations.unusable_closed` text when it has one (e.g. "join
+the waitlist"), else the generic `unusable`.
 
 ## Developing
 

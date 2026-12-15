@@ -27,7 +27,7 @@ class AnalyticsTest < ActiveSupport::TestCase
     fake = Analytics.client = FakeAnalyticsClient.new
 
     Analytics.capture(users(:one), :document_uploaded, kind: "pdf")
-    assert_equal [ [ users(:one), "document_uploaded", { kind: "pdf" } ] ], fake.events
+    assert_equal [ [ users(:one), "document_uploaded", { "kind" => "pdf" } ] ], fake.events, "keys as strings"
     assert Analytics.feature_enabled?(:beta, users(:one))
     assert_not Analytics.feature_enabled?(:beta, nil), "anonymous visitors get no flags"
   end
@@ -66,6 +66,16 @@ class AnalyticsTest < ActiveSupport::TestCase
     assert PostHog::Rails.config.auto_capture_exceptions
     assert_not PostHog::Rails.config.auto_instrument_active_job
     assert_equal :analytics_id, PostHog::Rails.config.user_id_method
+  end
+
+  test "errors are reported for the signed-in user, or whoever the app resolves" do
+    resolver = PostHog::Rails.config.current_user_resolver
+    RailsPlatform::Current.session = RailsPlatform::Session.new(user: users(:one))
+    assert_equal users(:one), resolver.call
+
+    with_config(analytics_current_user: -> { users(:two) }) { assert_equal users(:two), resolver.call }
+  ensure
+    RailsPlatform::Current.reset
   end
 
   test "the browser pins off what would send page content or raw URLs" do

@@ -23,7 +23,7 @@ module RailsPlatform
       if @user.persisted? && (@user.email_confirmed? || !RailsPlatform.config.email_confirmation)
         start_new_session_for @user
         RailsPlatform.instrument(:sign_up, user: @user, method: "invitation")
-        redirect_to after_authentication_url, notice: t(".welcome")
+        redirect_to after_sign_up_url, notice: t(".welcome")
       elsif @user.persisted?
         @user.send_email_confirmation!
         remember_email_confirmation(@user)
@@ -43,8 +43,17 @@ module RailsPlatform
         refuse unless @invitation&.usable?
       end
 
+      # While sign-up is closed, where closed sign-up goes (e.g. a
+      # waitlist), with rails_platform.invitations.unusable_closed when the
+      # app has that text (e.g. "join the waitlist"); on an open site, to
+      # sign-in.
       def refuse
-        redirect_to registration_closed_url, alert: t("rails_platform.invitations.unusable")
+        if registration_open?
+          redirect_to new_session_path, alert: t("rails_platform.invitations.unusable")
+        else
+          redirect_to registration_closed_url,
+            alert: t("rails_platform.invitations.unusable_closed", default: :"rails_platform.invitations.unusable")
+        end
       end
   end
 end

@@ -16,6 +16,17 @@ module RailsPlatform
     def self.max_age = RailsPlatform.config.session_max_age
     def self.idle_timeout = RailsPlatform.config.session_idle_timeout
 
+    # The active session a request's signed cookie points to, recording the
+    # use. Takes a cookie jar (`cookies` in a controller or an Action Cable
+    # connection, `request.cookie_jar` in a route constraint), so code
+    # outside the controllers signs people in the same way.
+    def self.from_cookies(cookies)
+      id = cookies.signed[RailsPlatform.config.session_cookie]
+      return unless id
+
+      active.find_by(id:)&.tap(&:used!)
+    end
+
     def expired?(now = Time.current)
       created_at < now - self.class.max_age || updated_at < now - self.class.idle_timeout
     end

@@ -28,4 +28,15 @@ class SessionTest < ActiveSupport::TestCase
     travel 2.days
     assert @session.expired?
   end
+
+  test "from_cookies finds the active session a signed cookie points to" do
+    jar = ActionDispatch::Request.new(Rails.application.env_config.dup).cookie_jar
+    assert_nil RailsPlatform::Session.from_cookies(jar)
+
+    jar.signed[RailsPlatform.config.session_cookie] = @session.id
+    assert_equal @session, RailsPlatform::Session.from_cookies(jar)
+
+    travel RailsPlatform.config.session_idle_timeout + 1.minute
+    assert_nil RailsPlatform::Session.from_cookies(jar)
+  end
 end

@@ -23,8 +23,9 @@ module RailsPlatform
       end
 
       # Records `event` for `user` (nil: an anonymous, personless event).
+      # Property keys reach the client as strings, as they leave for PostHog.
       def capture(user, event, properties = {})
-        client.capture(user, event.to_s, properties)
+        client.capture(user, event.to_s, properties.to_h.deep_stringify_keys)
       end
 
       # Server-side gate for a PostHog feature flag. False when PostHog is

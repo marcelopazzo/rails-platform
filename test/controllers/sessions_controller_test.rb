@@ -98,6 +98,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "after_sign_out_url decides where sign-out lands" do
+    sign_in_as users(:one)
+
+    with_config(after_sign_out_url: -> { about_url }) { delete session_path }
+
+    assert_redirected_to about_url
+  end
+
   test "signs out every other session, keeping this one" do
     other = users(:one).sessions.create!
     sign_in_as users(:one)

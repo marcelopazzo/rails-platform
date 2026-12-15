@@ -14,10 +14,12 @@ module RailsPlatform
     # - reduces URLs and paths to their shape: no query string or fragment,
     #   ids and tokens in path segments replaced with :id / :token, and the
     #   segments the app lists in config.analytics_masked_path_segments;
-    # - masks, in every other string (exception messages included), emails,
-    #   CPF, CNPJ, card numbers, long digit runs, money amounts and tokens.
+    # - masks, in every other string (exception messages included), the
+    #   app's config.analytics_text_masks first, then emails, CPF, CNPJ,
+    #   card numbers, phone numbers, CEPs, long digit runs, money amounts and
+    #   tokens.
     # Ids PostHog needs to stitch events together (session, device, distinct
-    # id), user agents, library versions and stack traces pass untouched.
+    # id, page view), user agents, library versions and stack traces pass untouched.
     module Scrub
       FILTERED = "[FILTERED]".freeze
 
@@ -39,6 +41,7 @@ module RailsPlatform
       UNTOUCHED_KEYS = %w[
         distinct_id $device_id $session_id $window_id $insert_id $anon_distinct_id
         $user_agent $raw_user_agent $lib $lib_version $exception_fingerprint
+        $pageview_id $prev_pageview_id $feature_flag_request_id $user_id $trace_id $span_id
         stacktrace
       ].freeze
 
@@ -53,6 +56,8 @@ module RailsPlatform
         [ /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/, "[CPF]" ],
         [ /R\$\s*-?\s*\d[\d.,]*/, "[AMOUNT]" ],
         [ /(?:\d{4}[ -]?){3}\d{1,4}/, "[CARD]" ],
+        [ /(?<!\d)(?:(?:\+55\s?)?\(?\d{2}\)?[\s-]?)?(?:9\s?)?\d{4}[\s-]\d{4}(?!\d)/, "[PHONE]" ],
+        [ /(?<!\d)\d{5}-\d{3}(?!\d)/, "[CEP]" ],
         [ /\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/, "[AMOUNT]" ],
         [ /\d+\.\d{2}(?![.\d])/, "[AMOUNT]" ],
         [ /\d{4,}-\d{1,2}|\d{5,}/, "[NUMBER]" ]
@@ -65,7 +70,7 @@ module RailsPlatform
         return event unless event.is_a?(Hash)
 
         event = event.dup
-        [ :properties, "properties" ].each do |field|
+        [ :properties, "properties", :$set, "$set", :$set_once, "$set_once" ].each do |field|
           event[field] = scrub_hash(event[field]) if event[field].is_a?(Hash)
         end
         event
@@ -131,8 +136,15 @@ module RailsPlatform
         end
       end
 
+      # The app's masks ({ "regex source" => "[REPLACEMENT]" }, sources both
+      # Ruby and JavaScript read alike), ahead of the defaults.
+      def text_masks
+        extra = RailsPlatform.config.analytics_text_masks.to_h.map { |source, replacement| [ Regexp.new(source.to_s), replacement.to_s ] }
+        extra + TEXT_MASKS
+      end
+
       def text(value)
-        TEXT_MASKS.reduce(value) { |masked, (pattern, replacement)| masked.gsub(pattern, replacement) }
+        text_masks.reduce(value) { |masked, (pattern, replacement)| masked.gsub(pattern, replacement) }
       end
     end
   end
