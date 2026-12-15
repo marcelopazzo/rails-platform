@@ -68,6 +68,9 @@ module RailsPlatform
     attr_accessor :analytics_surveys
     # Capture sign_in, sign_up, sign_out and password_reset automatically.
     attr_accessor :analytics_auth_events
+    # Who a server-side exception is reported for; defaults to the signed-in
+    # user. An app that also authenticates by API token returns that user too.
+    attr_accessor :analytics_current_user
     # Store for rate limits; nil means Rails.cache. An app class can be given
     # by name ("RateLimitStore"), since initializers run before it can load.
     attr_accessor :rate_limit_store
@@ -110,6 +113,7 @@ module RailsPlatform
       @analytics_text_masks = {}
       @analytics_surveys = false
       @analytics_auth_events = true
+      @analytics_current_user = -> { RailsPlatform::Current.user }
       @session_max_age = 1.year
       @session_idle_timeout = 90.days
       @session_cookie = :session_id

@@ -54,7 +54,7 @@ module RailsPlatform
         config.report_rescued_exceptions = false
         config.auto_instrument_active_job = false
         config.capture_user_context = true
-        config.current_user_resolver = proc { RailsPlatform::Current.user }
+        config.current_user_resolver = proc { RailsPlatform.config.analytics_current_user&.call }
         config.user_id_method = :analytics_id
         config.use_tracing_headers = false
       end

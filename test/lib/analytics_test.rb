@@ -68,6 +68,16 @@ class AnalyticsTest < ActiveSupport::TestCase
     assert_equal :analytics_id, PostHog::Rails.config.user_id_method
   end
 
+  test "errors are reported for the signed-in user, or whoever the app resolves" do
+    resolver = PostHog::Rails.config.current_user_resolver
+    RailsPlatform::Current.session = RailsPlatform::Session.new(user: users(:one))
+    assert_equal users(:one), resolver.call
+
+    with_config(analytics_current_user: -> { users(:two) }) { assert_equal users(:two), resolver.call }
+  ensure
+    RailsPlatform::Current.reset
+  end
+
   test "the browser pins off what would send page content or raw URLs" do
     source = RailsPlatform::Engine.root.join("app/javascript/rails_platform/lib/analytics.js").read
 

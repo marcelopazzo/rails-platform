@@ -321,6 +321,9 @@ What the engine sets up:
   it cannot compile).
 - **Account events** (`sign_in`, `sign_up`, `sign_out`, `password_reset`)
   captured automatically; `config.analytics_auth_events = false` to skip.
+- **Who an error happened to**: the signed-in user by default. An app that
+  also authenticates API tokens sets `config.analytics_current_user` to a
+  lambda returning that user as well.
 
 `analytics_id` is derived with `config.analytics_id_salt`. An app that
 already identifies people in PostHog under a salt of its own sets it
