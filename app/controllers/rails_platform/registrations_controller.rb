@@ -53,7 +53,7 @@ module RailsPlatform
 
         start_new_session_for @user
         RailsPlatform.instrument(:sign_up, user: @user, method: "password")
-        redirect_to after_authentication_url, notice: t(".welcome")
+        redirect_to after_sign_up_url, notice: t(".welcome")
       end
 
       # The account for this address, created or (while unconfirmed) given

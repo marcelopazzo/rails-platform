@@ -229,6 +229,8 @@ overrides any key in its own locale files.
 | Need | How |
 |---|---|
 | Where sign-in lands | `config.after_sign_in_url = -> { dashboard_url }` |
+| Where a new account lands | `config.after_sign_up_url = -> { onboarding_url }` |
+| Where sign-out lands | `config.after_sign_out_url = -> { root_url }` |
 | Closed sign-up goes elsewhere (a waitlist) | `config.registration_closed_url = -> { waitlist_url }` |
 | Another captcha instead of Turnstile | `config.captcha_verifier = -> { my_check_ok? }`, plus its widget in `app/views/rails_platform/shared/_captcha.html.erb` |
 | Skip an app gate on the account pages | `config.skip_callbacks = %i[require_invite_only_sign_in]` |

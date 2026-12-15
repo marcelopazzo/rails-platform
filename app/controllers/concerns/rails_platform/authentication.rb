@@ -63,6 +63,20 @@ module RailsPlatform
           root_url
       end
 
+      # A new account goes to config.after_sign_up_url (e.g. onboarding)
+      # when the app sets one, else wherever a sign-in would.
+      def after_sign_up_url
+        return after_authentication_url unless RailsPlatform.config.after_sign_up_url
+
+        session.delete(:return_to_after_authenticating)
+        instance_exec(&RailsPlatform.config.after_sign_up_url)
+      end
+
+      def after_sign_out_url
+        (instance_exec(&RailsPlatform.config.after_sign_out_url) if RailsPlatform.config.after_sign_out_url) ||
+          new_session_path
+      end
+
       # The cookie is Secure whenever the request came over HTTPS, without
       # counting on the host's force_ssl to flag it (plain HTTP in
       # development still works).

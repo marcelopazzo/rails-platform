@@ -23,7 +23,7 @@ module RailsPlatform
       if @user.persisted? && (@user.email_confirmed? || !RailsPlatform.config.email_confirmation)
         start_new_session_for @user
         RailsPlatform.instrument(:sign_up, user: @user, method: "invitation")
-        redirect_to after_authentication_url, notice: t(".welcome")
+        redirect_to after_sign_up_url, notice: t(".welcome")
       elsif @user.persisted?
         @user.send_email_confirmation!
         remember_email_confirmation(@user)

@@ -23,6 +23,10 @@ module RailsPlatform
     # Where to go after signing in, when no page asked for it. A lambda run
     # in the controller (so route helpers work); nil means root_url.
     attr_accessor :after_sign_in_url
+    # Where a new account lands (e.g. onboarding), ahead of any page that
+    # asked for sign-in; nil means wherever a sign-in would. And where
+    # signing out goes; nil means the sign-in page. Lambdas, like above.
+    attr_accessor :after_sign_up_url, :after_sign_out_url
     # Where sign-up sends visitors while it is closed (e.g. a waitlist).
     # A lambda run in the controller; nil means the sign-in page.
     attr_accessor :registration_closed_url
@@ -84,6 +88,8 @@ module RailsPlatform
       @app_name = nil
       @webauthn_rp_id = nil
       @after_sign_in_url = nil
+      @after_sign_up_url = nil
+      @after_sign_out_url = nil
       @registration_closed_url = nil
       @captcha = false
       @turnstile_site_key = ENV["TURNSTILE_SITE_KEY"].presence

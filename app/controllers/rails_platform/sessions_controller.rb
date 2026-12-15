@@ -42,7 +42,7 @@ module RailsPlatform
         terminate_session
         RailsPlatform.instrument(:sign_out, user:)
       end
-      redirect_to new_session_path, status: :see_other, notice: t(".signed_out")
+      redirect_to after_sign_out_url, status: :see_other, notice: t(".signed_out")
     end
 
     # Signs the account out of every other browser and device (a lost phone,

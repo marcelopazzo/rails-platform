@@ -19,6 +19,17 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal invitation, User.find_by!(email_address: "friend@example.com").invitation
   end
 
+  test "after_sign_up_url sends new accounts somewhere else than sign-in does" do
+    invitation = RailsPlatform::Invitation.email!(email: "friend@example.com")
+    get root_path
+
+    with_config(after_sign_up_url: -> { about_url }, after_sign_in_url: -> { root_url }) do
+      accept invitation, "friend@example.com"
+    end
+
+    assert_redirected_to about_url
+  end
+
   test "with another address the account confirms its email first" do
     invitation = RailsPlatform::Invitation.link!(max_uses: 5)
 
