@@ -56,8 +56,15 @@ module RailsPlatform
     end
 
     # Rate limits and email throttling; the host's cache unless configured.
+    # A class name is looked up on use, once the app's code can load.
     def cache_store
-      config.rate_limit_store || Rails.cache
+      rate_limit_store || Rails.cache
+    end
+
+    # The configured rate-limit store, or nil.
+    def rate_limit_store
+      store = config.rate_limit_store
+      store.is_a?(String) ? store.constantize : store
     end
   end
 end

@@ -43,8 +43,11 @@ module RailsPlatform
         refuse unless @invitation&.usable?
       end
 
+      # While sign-up is closed, where closed sign-up goes (e.g. a
+      # waitlist); on an open site, to sign-in.
       def refuse
-        redirect_to registration_closed_url, alert: t("rails_platform.invitations.unusable")
+        redirect_to registration_open? ? new_session_path : registration_closed_url,
+          alert: t("rails_platform.invitations.unusable")
       end
   end
 end

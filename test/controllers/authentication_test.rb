@@ -46,6 +46,21 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
+  test "a form submitted after the session ended returns to its page after sign-in" do
+    delete other_sessions_path, headers: { "Referer" => "http://www.example.com/about?tab=security" }
+    assert_redirected_to new_session_path
+
+    sign_in_as users(:one)
+    assert_redirected_to "http://www.example.com/about?tab=security"
+  end
+
+  test "a form submitted from another site is not returned to" do
+    delete other_sessions_path, headers: { "Referer" => "https://elsewhere.example/about" }
+
+    sign_in_as users(:one)
+    assert_redirected_to root_url
+  end
+
   test "the return path stays on this site whatever host the request named" do
     get root_path(q: "x"), headers: { "Host" => "elsewhere.example" }
     host! "www.example.com"

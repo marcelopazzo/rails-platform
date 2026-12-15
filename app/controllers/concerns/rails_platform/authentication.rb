@@ -43,18 +43,28 @@ module RailsPlatform
       end
 
       def request_authentication
-        session[:return_to_after_authenticating] = request.fullpath if returnable_request?
+        return_path = return_path_after_authenticating
+        session[:return_to_after_authenticating] = return_path if return_path
         redirect_to new_session_path
       end
 
-      # Only a page the browser navigated to is worth coming back to: not a
-      # form post, a fetch, a Turbo Frame, a prefetch, or a URL too long for
+      # Only a page the browser navigated to is worth coming back to: the
+      # page itself, or for a form submitted from a page of this site, that
+      # page. Not a fetch, a Turbo Frame, a prefetch, or a URL too long for
       # the session cookie.
-      def returnable_request?
-        request.get? && !request.xhr? && request.format.html? &&
+      def return_path_after_authenticating
+        return unless !request.xhr? && request.format.html? &&
           request.headers["Turbo-Frame"].blank? &&
-          request.headers["X-Sec-Purpose"].blank? && request.headers["Sec-Purpose"].blank? &&
-          request.fullpath.bytesize <= RETURN_PATH_MAX_BYTES
+          request.headers["X-Sec-Purpose"].blank? && request.headers["Sec-Purpose"].blank?
+
+        path = request.get? ? request.fullpath : referring_path
+        path if path && path.bytesize <= RETURN_PATH_MAX_BYTES
+      end
+
+      # The page a form was submitted from, when it is on this site.
+      def referring_path
+        referer = URI.parse(request.referer.to_s) rescue nil
+        referer.request_uri if referer.is_a?(URI::HTTP) && referer.host == request.host
       end
 
       def after_authentication_url

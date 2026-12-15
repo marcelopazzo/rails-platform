@@ -11,6 +11,7 @@ class EngineTest < ActiveSupport::TestCase
 
     with_config(rate_limit_store: "NamedRateLimitStore") do
       assert_equal NamedRateLimitStore, RailsPlatform::ApplicationController.rate_limit_store_options[:store]
+      assert_equal NamedRateLimitStore, RailsPlatform.cache_store, "and the email throttle uses it too"
     end
   ensure
     Object.send(:remove_const, :NamedRateLimitStore) if Object.const_defined?(:NamedRateLimitStore)

@@ -182,8 +182,9 @@ end
 ```
 
 **Where sign-in returns.** Only a page the browser navigated to is
-remembered (an HTML GET: no form posts, fetches, Turbo Frames, prefetches
-or very long URLs), and only its path, so the return always stays on the
+remembered: the page itself for an HTML GET, or for a form submitted from a
+page of this site, that page (never fetches, Turbo Frames, prefetches or
+very long URLs). Only its path is kept, so the return always stays on the
 host the visitor signed in on.
 
 ### Passkeys in the browser

@@ -58,6 +58,20 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "a refused invitation goes where closed sign-up goes, but only while sign-up is closed" do
+    with_config(registration_closed_url: -> { about_url }) do
+      with_config(invite_only: true) do
+        get invitation_path(token: "unknown")
+        assert_redirected_to about_url
+      end
+
+      with_config(invite_only: false, registration: true) do
+        get invitation_path(token: "unknown")
+        assert_redirected_to new_session_path
+      end
+    end
+  end
+
   test "answers 404 while invitations are off" do
     with_config(invitations: false) do
       get invitation_path(token: RailsPlatform::Invitation.link!.token)

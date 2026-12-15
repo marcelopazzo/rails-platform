@@ -15,8 +15,7 @@ module RailsPlatform
     # store, when there is one (a class name is looked up here, once the
     # app's code can load).
     def self.rate_limit_store_options
-      store = RailsPlatform.config.rate_limit_store
-      store = store.constantize if store.is_a?(String)
+      store = RailsPlatform.rate_limit_store
       store ? { store: } : {}
     end
 
