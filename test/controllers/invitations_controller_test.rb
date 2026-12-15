@@ -63,6 +63,13 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
       with_config(invite_only: true) do
         get invitation_path(token: "unknown")
         assert_redirected_to about_url
+        assert_equal I18n.t("rails_platform.invitations.unusable"), flash[:alert]
+
+        I18n.backend.store_translations(:en, rails_platform: { invitations: { unusable_closed: "Join the waitlist." } })
+        get invitation_path(token: "unknown")
+        assert_equal "Join the waitlist.", flash[:alert], "the app's own text while sign-up is closed"
+      ensure
+        I18n.backend.reload!
       end
 
       with_config(invite_only: false, registration: true) do

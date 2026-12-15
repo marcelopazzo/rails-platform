@@ -335,6 +335,11 @@ bin/rails rails_platform:prune_sessions   # schedule daily
 Or from code: `RailsPlatform::Invitation.email!(email:, created_by:)` and
 `RailsPlatform::Invitation.link!(max_uses:, valid_days:)`.
 
+A spent, revoked or unknown link goes to sign-in on an open site. While
+sign-up is closed it goes to `registration_closed_url`, with the app's
+`rails_platform.invitations.unusable_closed` text when it has one (e.g. "join
+the waitlist"), else the generic `unusable`.
+
 ## Developing
 
 ```sh
