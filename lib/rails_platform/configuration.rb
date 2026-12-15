@@ -68,7 +68,8 @@ module RailsPlatform
     attr_accessor :analytics_surveys
     # Capture sign_in, sign_up, sign_out and password_reset automatically.
     attr_accessor :analytics_auth_events
-    # Store for rate limits; nil means Rails.cache.
+    # Store for rate limits; nil means Rails.cache. An app class can be given
+    # by name ("RateLimitStore"), since initializers run before it can load.
     attr_accessor :rate_limit_store
     # Session lifetime: absolute and idle.
     attr_accessor :session_max_age, :session_idle_timeout

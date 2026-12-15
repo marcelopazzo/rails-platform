@@ -5,4 +5,14 @@ class EngineTest < ActiveSupport::TestCase
     assert_equal "rails_platform", RailsPlatform::Engine.engine_name
     assert RailsPlatform::Engine.root.join("app/assets/tailwind/rails_platform/engine.css").exist?
   end
+
+  test "the rate limit store can be named, for an app class initializers can't load yet" do
+    Object.const_set(:NamedRateLimitStore, Module.new)
+
+    with_config(rate_limit_store: "NamedRateLimitStore") do
+      assert_equal NamedRateLimitStore, RailsPlatform::ApplicationController.rate_limit_store_options[:store]
+    end
+  ensure
+    Object.send(:remove_const, :NamedRateLimitStore) if Object.const_defined?(:NamedRateLimitStore)
+  end
 end

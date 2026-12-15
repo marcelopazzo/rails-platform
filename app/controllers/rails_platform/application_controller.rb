@@ -6,13 +6,17 @@ module RailsPlatform
     include RailsPlatform::VerifiesCaptcha
     helper RailsPlatform::CaptchaHelper
 
-    allow_unauthenticated_access
+    # The host may already open every page (`allow_unauthenticated_access`
+    # in its ApplicationController); skipping again must not raise.
+    allow_unauthenticated_access raise: false
     RailsPlatform.config.skip_callbacks.each { |callback| skip_before_action callback, raise: false }
 
     # Rate-limit options for the engine's per-account limits: the configured
-    # store, when there is one.
+    # store, when there is one (a class name is looked up here, once the
+    # app's code can load).
     def self.rate_limit_store_options
       store = RailsPlatform.config.rate_limit_store
+      store = store.constantize if store.is_a?(String)
       store ? { store: } : {}
     end
 
