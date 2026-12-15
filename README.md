@@ -1,2 +1,214 @@
-# rails-platform
-A shared foundation for Rails apps: accounts, passkeys, invitations and analytics behind flags.
+# rails_platform
+
+A shared foundation for Rails apps that are built and run side by side.
+Each app keeps its own features, layout and brand; what every app needs
+the same way lives here, so a fix lands everywhere through one version
+bump.
+
+Today it ships **accounts**: email + password, with **passkeys** and
+**invitations** switched on per app.
+
+| Feature | Flag | Default |
+|---|---|---|
+| Sign-in / sign-out, password reset, "sign out other sessions" | always on | |
+| Open sign-up | `registration` | `true` |
+| Email confirmation before the first sign-in | `email_confirmation` | `true` |
+| Invite-only (sign-up only through invitations) | `invite_only` (bool or lambda) | `false` |
+| Invitation links (email or shared) | `invitations` | `false` |
+| Passkeys (WebAuthn) | `passkeys` | `false` |
+| Cloudflare Turnstile on sign-in, sign-up and password reset | `captcha` (bool or lambda) | `false` |
+
+Accounts come with session expiry (absolute and idle), per-account rate
+limits, confirmation that never reveals which addresses are registered,
+and a password reset that removes every other way back in.
+
+## Installing in an app
+
+```ruby
+# Gemfile
+gem "rails_platform", github: "marcelopazzo/rails-platform", tag: "v0.1.0"
+```
+
+```ruby
+# app/models/user.rb
+class User < ApplicationRecord
+  include RailsPlatform::Authenticatable
+end
+
+# app/controllers/application_controller.rb
+class ApplicationController < ActionController::Base
+  include RailsPlatform::Authentication
+end
+
+# config/routes.rb (inside the locale scope, if the app has one)
+rails_platform_routes
+
+# config/initializers/rails_platform.rb
+RailsPlatform.configure do |config|
+  config.app_name = "My App"
+  config.passkeys = true
+  config.invitations = true
+  config.invite_only = true # or -> { SiteSetting.invite_only? }
+end
+```
+
+Then copy and run the migrations:
+
+```sh
+bin/rails rails_platform:install:migrations
+bin/rails db:migrate
+```
+
+They create `rails_platform_sessions`, `rails_platform_passkeys` and
+`rails_platform_invitations`, and add to `users` only the columns it lacks
+(`email_address`, `password_digest`, `webauthn_id`, `email_confirmed_at`,
+`email_confirmation_sent_at`, `invitation_id`). An app whose users table
+calls the address `email` renames it to `email_address` first.
+
+Every controller now requires a signed-in account; public ones call
+`allow_unauthenticated_access`. Controllers and views get `current_user`
+and `authenticated?`.
+
+### Accounts that already exist
+
+An app that adopts the engine with accounts of its own fills two columns
+in the same deploy, before sign-up opens:
+
+- `email_confirmed_at`, for every account the app already trusts. While
+  `config.email_confirmation` is on, an account without it counts as never
+  confirmed: its next sign-in waits for the emailed link, and a sign-up for
+  the same address replaces its password. Nobody gets in without the
+  mailbox, but the owner would have to reset the password.
+- `webauthn_id`, which is only set when an account is created:
+  `User.where(webauthn_id: nil).find_each { it.update_column(:webauthn_id, WebAuthn.generate_user_id) }`.
+
+### What the engine expects from the app
+
+- `config.force_ssl = true` in production: the session cookie gets its
+  `Secure` flag from it, and passkeys only work over HTTPS.
+- `config.hosts` naming the app's own hosts in production, above all when
+  `config.webauthn_rp_id` widens passkeys to a parent domain: a passkey's
+  origin is checked against the host of the request, so the app must
+  answer only for its own.
+- A shared cache store (Solid Cache, Redis) in production: the rate limits
+  on sign-in, sign-up, password reset and invitations count there.
+- Nothing for the logs: the engine filters `password` and `token`
+  parameters, and masks the tokens that travel in the path
+  (`/passwords/<token>/edit`, `/invitations/<token>`,
+  `/email_confirmations/<token>`) in the request line and in logged
+  redirects, wherever the routes are mounted.
+
+### Passkeys in the browser
+
+The Stimulus controller is pinned by the engine as
+`controllers/rails_platform/passkey_controller`, so apps on importmap with
+`eagerLoadControllersFrom("controllers", application)` pick it up as
+`rails-platform--passkey` (and the Turnstile one as
+`rails-platform--captcha`). Put the account page's passkey list where it
+fits:
+
+```erb
+<%= render "rails_platform/passkeys/manage" if RailsPlatform.config.passkeys %>
+```
+
+A passkey signs in on its own, so it must verify its user (biometrics or
+a PIN) when it is added and every time it signs in. A security key that
+only proves it was touched is refused.
+
+### Tailwind
+
+The engine's views use plain Tailwind utilities. Let the app's build see
+them by adding to `app/assets/tailwind/application.css`:
+
+```css
+@import "../builds/tailwind/rails_platform";
+```
+
+## Making it look like each app
+
+The engine's controllers inherit the app's `ApplicationController` (and
+mailers its `ApplicationMailer`), so pages render in the app's layout. To
+restyle a page, copy it to the same path in the app
+(`app/views/rails_platform/sessions/new.html.erb`) and edit it. Texts are
+in `config/locales` (`en`, `pt-BR`) under `rails_platform.*`, and an app
+overrides any key in its own locale files.
+
+## Hooks
+
+| Need | How |
+|---|---|
+| Where sign-in lands | `config.after_sign_in_url = -> { dashboard_url }` |
+| Closed sign-up goes elsewhere (a waitlist) | `config.registration_closed_url = -> { waitlist_url }` |
+| Another captcha instead of Turnstile | `config.captcha_verifier = -> { my_check_ok? }`, plus its widget in `app/views/rails_platform/shared/_captcha.html.erb` |
+| Skip an app gate on the account pages | `config.skip_callbacks = %i[require_invite_only_sign_in]` |
+| Analytics, extra cleanup | subscribe to `sign_in`, `sign_up`, `sign_out`, `password_reset` `.rails_platform` notifications |
+
+```ruby
+ActiveSupport::Notifications.subscribe("sign_in.rails_platform") do |event|
+  Analytics.capture(event.payload[:user], :sign_in, method: event.payload[:method])
+end
+```
+
+## Turnstile
+
+```ruby
+config.captcha = true                       # or -> { !SiteSetting.captcha_paused? }
+config.turnstile_theme = "dark"             # "auto" by default
+# keys: TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY, or set
+# config.turnstile_site_key / config.turnstile_secret_key
+```
+
+It only turns on with both keys, so development and tests run without it.
+If Cloudflare can't be reached the request passes (and is reported), so an
+outage never locks anyone out; rate limits stay as the backstop. Add the
+widget's origin to the app's CSP:
+
+```ruby
+policy.script_src :self, *RailsPlatform::Captcha.browser_origins
+policy.frame_src  :self, *RailsPlatform::Captcha.browser_origins
+```
+
+Other public forms of the app can use it too: `include
+RailsPlatform::VerifiesCaptcha` and `helper RailsPlatform::CaptchaHelper` in
+the controller, `<%= rails_platform_captcha_widget %>` in the form and
+`captcha_valid?` in the action.
+
+## Invitations
+
+```sh
+bin/rails rails_platform:invite EMAIL=someone@example.com LOCALE=pt-BR
+bin/rails rails_platform:invite_link USES=5 DAYS=7
+bin/rails rails_platform:prune_sessions   # schedule daily
+```
+
+Or from code: `RailsPlatform::Invitation.email!(email:, created_by:)` and
+`RailsPlatform::Invitation.link!(max_uses:, valid_days:)`.
+
+## Developing
+
+```sh
+bundle install
+bin/rails db:test:prepare
+bin/rails test
+bin/rubocop
+```
+
+Tests run against the dummy app in `test/dummy`.
+
+## Releasing
+
+Tag a version (`v0.2.0`) after merging; each app bumps its `tag:` in a
+PR. Breaking changes bump the minor version while below 1.0.
+
+## Roadmap
+
+1. Accounts engine (this release).
+2. Shared CI and deploy workflows (`workflow_call`) and the bundle action.
+3. Shared RuboCop config (`inherit_gem`), `puma.rb` and baseline
+   initializers (rack-attack, PostHog).
+4. A `rails new -m` template for new apps.
+
+## License
+
+[MIT](LICENSE). Built for its author's own apps and shared as is: no
+warranty, no support, and it may change without notice.

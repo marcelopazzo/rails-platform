@@ -1,0 +1,36 @@
+<%# The signed-in user's passkeys, for the host's account page. Render it
+    as "rails_platform/passkeys/manage" when RailsPlatform.config.passkeys. %>
+<section class="flex flex-col gap-4">
+  <h2 class="text-xl font-semibold"><%= t("rails_platform.passkeys.manage.title") %></h2>
+  <p class="text-sm opacity-70"><%= t("rails_platform.passkeys.manage.intro") %></p>
+
+  <% if current_user.passkeys.any? %>
+    <ul class="flex flex-col gap-2">
+      <% current_user.passkeys.order(:created_at).each do |passkey| %>
+        <li class="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
+          <span>
+            <strong><%= passkey.name %></strong>
+            <span class="block text-xs opacity-70">
+              <%= passkey.last_used_at ? t("rails_platform.passkeys.manage.last_used", time: l(passkey.last_used_at, format: :short)) : t("rails_platform.passkeys.manage.never_used") %>
+            </span>
+          </span>
+          <%= button_to t("rails_platform.passkeys.manage.remove"), passkey_path(id: passkey), method: :delete, class: "text-sm underline", form: { data: { turbo_confirm: t("rails_platform.passkeys.manage.confirm_remove") } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="flex flex-col gap-2" data-controller="rails-platform--passkey"
+       data-rails-platform--passkey-options-url-value="<%= options_passkeys_path %>"
+       data-rails-platform--passkey-url-value="<%= passkeys_path %>"
+       data-rails-platform--passkey-unsupported-value="<%= t("rails_platform.passkeys.unsupported") %>">
+    <label class="flex flex-col gap-1 text-sm">
+      <%= t("rails_platform.passkeys.manage.name") %>
+      <input type="text" maxlength="60" class="rounded-md border px-3 py-2" data-rails-platform--passkey-target="name" placeholder="<%= t("rails_platform.passkeys.create.default_name") %>">
+    </label>
+    <button type="button" class="rounded-md border px-4 py-2 font-medium" data-rails-platform--passkey-target="button" data-action="rails-platform--passkey#register">
+      <%= t("rails_platform.passkeys.manage.add") %>
+    </button>
+    <p class="text-sm text-red-700" role="alert" data-rails-platform--passkey-target="error" hidden></p>
+  </div>
+</section>

@@ -1,0 +1,14 @@
+<% content_for :title, t(".title") %>
+
+<section class="mx-auto w-full max-w-sm py-8">
+  <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+  <p class="mt-3 opacity-70"><%= t(".intro", email: @user.email_address) %></p>
+
+  <%= form_with url: email_confirmation_path(token: params[:token]), method: :patch, class: "mt-6 flex flex-col gap-4" do |form| %>
+    <div class="flex flex-col gap-1">
+      <%= form.label :password, t("rails_platform.fields.password") %>
+      <%= form.password_field :password, required: true, autofocus: true, autocomplete: "current-password", maxlength: 72, class: "rounded-md border px-3 py-2" %>
+    </div>
+    <%= form.submit t(".submit"), class: "rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
+  <% end %>
+</section>

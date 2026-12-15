@@ -1,0 +1,5 @@
+<%= t(".intro") %>
+
+<%= @url %>
+
+<%= t(".expires", date: l(@invitation.expires_at.to_date, format: :long)) %>

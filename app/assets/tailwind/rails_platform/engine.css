@@ -1,0 +1,4 @@
+/* Lets the host's Tailwind build see the classes in the engine's views.
+   Opt in from app/assets/tailwind/application.css with:
+   @import "../builds/tailwind/rails_platform"; */
+@source "../../../views";
