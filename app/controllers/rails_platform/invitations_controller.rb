@@ -1,0 +1,50 @@
+module RailsPlatform
+  # Signing up through an invitation link: open even while the site is
+  # invite-only, with any email address. An email invitation fills in its
+  # address, which can still be changed.
+  class InvitationsController < ApplicationController
+    include EmailConfirmationBrowser
+
+    before_action :require_invitations_enabled
+    before_action :set_invitation
+    rate_limit to: 5, within: 10.minutes, only: :accept,
+      with: -> { redirect_to invitation_path(token: params[:token]), alert: t("rails_platform.invitations.rate_limited") }
+
+    def show
+      return redirect_to after_authentication_url, notice: t(".signed_in") if authenticated?
+
+      @user = RailsPlatform.user_class.new(email_address: @invitation.email)
+    end
+
+    def accept
+      @user = @invitation.redeem(params.expect(user: %i[email_address password password_confirmation]))
+      return refuse unless @user
+
+      if @user.persisted? && (@user.email_confirmed? || !RailsPlatform.config.email_confirmation)
+        start_new_session_for @user
+        RailsPlatform.instrument(:sign_up, user: @user, method: "invitation")
+        redirect_to after_authentication_url, notice: t(".welcome")
+      elsif @user.persisted?
+        @user.send_email_confirmation!
+        remember_email_confirmation(@user)
+        redirect_to new_session_path, notice: t("rails_platform.registrations.create.check_email")
+      else
+        render :show, status: :unprocessable_content
+      end
+    end
+
+    private
+      def require_invitations_enabled
+        head :not_found unless RailsPlatform.config.invitations
+      end
+
+      def set_invitation
+        @invitation = RailsPlatform::Invitation.find_by(token: params[:token].to_s)
+        refuse unless @invitation&.usable?
+      end
+
+      def refuse
+        redirect_to registration_closed_url, alert: t("rails_platform.invitations.unusable")
+      end
+  end
+end

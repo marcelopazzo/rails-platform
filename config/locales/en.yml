@@ -1,0 +1,118 @@
+en:
+  rails_platform:
+    fields:
+      email_address: Email
+      password: Password
+      password_confirmation: Confirm password
+      password_hint:
+        one: At least %{count} character.
+        other: At least %{count} characters.
+    captcha:
+      failed: Please complete the verification and try again.
+      waiting: Checking you're not a bot…
+    sessions:
+      new:
+        title: Sign in
+        invite_only: Accounts are by invitation only for now.
+        passkey: Sign in with a passkey
+        or: or
+        submit: Sign in
+        forgot: Forgot your password?
+        sign_up: Create an account
+      create:
+        invalid: Wrong email or password.
+        confirm_email: Confirm your email first. We sent you a new link.
+        signed_in: Signed in.
+        rate_limited: Too many attempts. Try again in a few minutes.
+      destroy:
+        signed_out: Signed out.
+      destroy_others:
+        ended:
+          zero: No other session was open.
+          one: Signed out of 1 other session.
+          other: Signed out of %{count} other sessions.
+    registrations:
+      closed: Sign-up is closed.
+      new:
+        title: Create an account
+        submit: Create account
+        sign_in: Already have an account? Sign in
+      create:
+        check_email: Check your email for a link to confirm your account.
+        welcome: Welcome!
+        rate_limited: Too many sign-ups. Try again in a few minutes.
+    passwords:
+      invalid_token: That link is invalid or has expired. Ask for a new one.
+      new:
+        title: Reset your password
+        intro: We'll email you a link to choose a new password.
+        submit: Send link
+        back: Back to sign in
+      create:
+        sent: If that address has an account, a reset link is on its way.
+        rate_limited: Too many requests. Try again in a few minutes.
+      edit:
+        title: Choose a new password
+        submit: Save password
+      update:
+        updated: Password changed. Sign in with the new one.
+        passkeys_removed: Password changed. Your passkeys were removed for safety; add them again after signing in.
+    email_confirmations:
+      invalid: That confirmation link is invalid or has expired.
+      show:
+        title: Confirm your email
+        intro: Enter the password you chose for %{email} to confirm it.
+        submit: Confirm and sign in
+      update:
+        wrong_password: Wrong password.
+    invitations:
+      unusable: That invitation is no longer valid.
+      rate_limited: Too many attempts. Try again in a few minutes.
+      show:
+        title: You're invited
+        intro: Choose your email and password to create your account.
+        submit: Create account
+        signed_in: You already have an account.
+      accept:
+        welcome: Welcome!
+    passkeys:
+      failed: That passkey didn't work. Try again.
+      unsupported: This browser doesn't support passkeys.
+      create:
+        added: Passkey added.
+        default_name: Passkey
+      destroy:
+        removed: Passkey removed.
+      manage:
+        title: Passkeys
+        intro: Sign in with your fingerprint, face or device PIN instead of the password.
+        name: Name (optional)
+        add: Add a passkey
+        remove: Remove
+        confirm_remove: Remove this passkey?
+        last_used: Last used %{time}
+        never_used: Never used
+    passwords_mailer:
+      reset:
+        subject: Reset your password
+        intro: Someone asked to reset the password for this account. Use the link below to choose a new one.
+        action: Choose a new password
+        ignore: If it wasn't you, ignore this email. The link expires in 15 minutes.
+    email_confirmations_mailer:
+      confirm:
+        subject: Confirm your email
+        intro: Confirm this address to finish creating your account.
+        action: Confirm my email
+        ignore: If you didn't sign up, ignore this email.
+      already_registered:
+        subject: Someone tried to sign up with your email
+        intro: Someone tried to create an account with this address, which already has one.
+        sign_in: Sign in
+        reset: Reset password
+        ignore: If it wasn't you, nothing changed and you can ignore this email.
+    invitations_mailer:
+      invite:
+        subject: You're invited
+        intro: You've been invited to create an account.
+        action: Accept the invitation
+        expires: The invitation is valid until %{date}.

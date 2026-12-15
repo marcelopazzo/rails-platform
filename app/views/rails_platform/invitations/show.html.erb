@@ -1,0 +1,16 @@
+<% content_for :title, t(".title") %>
+
+<section class="mx-auto w-full max-w-sm py-8">
+  <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+  <p class="mt-3 opacity-70"><%= t(".intro") %></p>
+
+  <%= form_with model: @user, url: accept_invitation_path(token: @invitation.token), scope: :user, method: :post, class: "mt-6 flex flex-col gap-4" do |form| %>
+    <%= render "rails_platform/shared/errors", record: @user %>
+    <div class="flex flex-col gap-1">
+      <%= form.label :email_address, t("rails_platform.fields.email_address") %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "rounded-md border px-3 py-2" %>
+    </div>
+    <%= render "rails_platform/shared/password_fields", form: %>
+    <%= form.submit t(".submit"), class: "rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
+  <% end %>
+</section>

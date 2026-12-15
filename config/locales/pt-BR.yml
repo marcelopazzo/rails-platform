@@ -1,0 +1,118 @@
+pt-BR:
+  rails_platform:
+    fields:
+      email_address: Email
+      password: Senha
+      password_confirmation: Confirme a senha
+      password_hint:
+        one: Pelo menos %{count} caractere.
+        other: Pelo menos %{count} caracteres.
+    captcha:
+      failed: Complete a verificação e tente de novo.
+      waiting: Verificando que você não é um robô…
+    sessions:
+      new:
+        title: Entrar
+        invite_only: Por enquanto, as contas são só por convite.
+        passkey: Entrar com passkey
+        or: ou
+        submit: Entrar
+        forgot: Esqueceu a senha?
+        sign_up: Criar conta
+      create:
+        invalid: Email ou senha incorretos.
+        confirm_email: Confirme seu email primeiro. Enviamos um novo link.
+        signed_in: Você entrou.
+        rate_limited: Muitas tentativas. Tente de novo em alguns minutos.
+      destroy:
+        signed_out: Você saiu.
+      destroy_others:
+        ended:
+          zero: Nenhuma outra sessão estava aberta.
+          one: Encerramos 1 outra sessão.
+          other: Encerramos %{count} outras sessões.
+    registrations:
+      closed: O cadastro está fechado.
+      new:
+        title: Criar conta
+        submit: Criar conta
+        sign_in: Já tem conta? Entrar
+      create:
+        check_email: Enviamos um link para o seu email para confirmar a conta.
+        welcome: Bem-vindo!
+        rate_limited: Muitos cadastros. Tente de novo em alguns minutos.
+    passwords:
+      invalid_token: Esse link é inválido ou expirou. Peça um novo.
+      new:
+        title: Redefinir senha
+        intro: Vamos enviar um link para você escolher uma nova senha.
+        submit: Enviar link
+        back: Voltar para entrar
+      create:
+        sent: Se esse endereço tiver conta, o link de redefinição já está a caminho.
+        rate_limited: Muitos pedidos. Tente de novo em alguns minutos.
+      edit:
+        title: Escolha uma nova senha
+        submit: Salvar senha
+      update:
+        updated: Senha alterada. Entre com a nova senha.
+        passkeys_removed: Senha alterada. Por segurança, suas passkeys foram removidas; adicione de novo depois de entrar.
+    email_confirmations:
+      invalid: Esse link de confirmação é inválido ou expirou.
+      show:
+        title: Confirme seu email
+        intro: Digite a senha que você escolheu para %{email} para confirmar.
+        submit: Confirmar e entrar
+      update:
+        wrong_password: Senha incorreta.
+    invitations:
+      unusable: Esse convite não é mais válido.
+      rate_limited: Muitas tentativas. Tente de novo em alguns minutos.
+      show:
+        title: Você foi convidado
+        intro: Escolha seu email e uma senha para criar a conta.
+        submit: Criar conta
+        signed_in: Você já tem uma conta.
+      accept:
+        welcome: Bem-vindo!
+    passkeys:
+      failed: Essa passkey não funcionou. Tente de novo.
+      unsupported: Este navegador não suporta passkeys.
+      create:
+        added: Passkey adicionada.
+        default_name: Passkey
+      destroy:
+        removed: Passkey removida.
+      manage:
+        title: Passkeys
+        intro: Entre com digital, rosto ou PIN do aparelho em vez da senha.
+        name: Nome (opcional)
+        add: Adicionar passkey
+        remove: Remover
+        confirm_remove: Remover esta passkey?
+        last_used: Usada por último em %{time}
+        never_used: Nunca usada
+    passwords_mailer:
+      reset:
+        subject: Redefina sua senha
+        intro: Alguém pediu para redefinir a senha desta conta. Use o link abaixo para escolher uma nova.
+        action: Escolher nova senha
+        ignore: Se não foi você, ignore este email. O link expira em 15 minutos.
+    email_confirmations_mailer:
+      confirm:
+        subject: Confirme seu email
+        intro: Confirme este endereço para terminar de criar sua conta.
+        action: Confirmar meu email
+        ignore: Se você não se cadastrou, ignore este email.
+      already_registered:
+        subject: Alguém tentou se cadastrar com seu email
+        intro: Alguém tentou criar uma conta com este endereço, que já tem uma.
+        sign_in: Entrar
+        reset: Redefinir senha
+        ignore: Se não foi você, nada mudou e você pode ignorar este email.
+    invitations_mailer:
+      invite:
+        subject: Você foi convidado
+        intro: Você recebeu um convite para criar uma conta.
+        action: Aceitar o convite
+        expires: O convite vale até %{date}.

@@ -1,0 +1,10 @@
+<% content_for :title, t(".title") %>
+
+<section class="mx-auto w-full max-w-sm py-8">
+  <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+
+  <%= form_with url: password_path(token: params[:token]), method: :put, class: "mt-6 flex flex-col gap-4" do |form| %>
+    <%= render "rails_platform/shared/password_fields", form: %>
+    <%= form.submit t(".submit"), class: "rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
+  <% end %>
+</section>

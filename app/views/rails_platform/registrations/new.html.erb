@@ -1,0 +1,18 @@
+<% content_for :title, t(".title") %>
+
+<section class="mx-auto w-full max-w-sm py-8">
+  <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+
+  <%= form_with model: @user, url: registration_path, scope: :user, class: "mt-6 flex flex-col gap-4" do |form| %>
+    <%= render "rails_platform/shared/errors", record: @user %>
+    <div class="flex flex-col gap-1">
+      <%= form.label :email_address, t("rails_platform.fields.email_address") %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "rounded-md border px-3 py-2" %>
+    </div>
+    <%= render "rails_platform/shared/password_fields", form: %>
+    <%= render "rails_platform/shared/captcha" %>
+    <%= form.submit t(".submit"), class: "rounded-md bg-gray-900 px-4 py-2 font-medium text-white" %>
+  <% end %>
+
+  <p class="mt-6 text-sm"><%= link_to t(".sign_in"), new_session_path, class: "underline" %></p>
+</section>
