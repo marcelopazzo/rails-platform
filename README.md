@@ -66,6 +66,8 @@ They create `rails_platform_sessions`, `rails_platform_passkeys` and
 (`email_address`, `password_digest`, `webauthn_id`, `email_confirmed_at`,
 `email_confirmation_sent_at`, `invitation_id`). An app whose users table
 calls the address `email` renames it to `email_address` first.
+Rolling them back leaves the tables and columns in place: they may be the
+app's own from before, and they hold its accounts.
 
 Every controller now requires a signed-in account; public ones call
 `allow_unauthenticated_access`. Controllers and views get `current_user`
