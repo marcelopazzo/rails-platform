@@ -14,6 +14,10 @@ module RailsPlatform
     attr_accessor :invitations
     # Sign-in and sign-up through passkeys (WebAuthn).
     attr_accessor :passkeys
+    # With passkeys on, a password sign-in by someone without a passkey
+    # stops at a page offering to add one (skippable, or declined for good
+    # on that browser).
+    attr_accessor :passkey_offer
     # New accounts confirm their address by email before signing in.
     attr_accessor :email_confirmation
     attr_accessor :min_password_length
@@ -87,6 +91,7 @@ module RailsPlatform
       @invite_only = false
       @invitations = false
       @passkeys = false
+      @passkey_offer = true
       @email_confirmation = true
       @min_password_length = 10
       @app_name = nil

@@ -83,6 +83,12 @@ en:
         default_name: Passkey
       destroy:
         removed: Passkey removed.
+      offer:
+        title: Sign in faster next time
+        intro: Add a passkey and sign in with your fingerprint, face or device PIN, without typing the password.
+        add: Add a passkey
+        not_now: Not now
+        never: Don't ask again on this device
       manage:
         title: Passkeys
         intro: Sign in with your fingerprint, face or device PIN instead of the password.

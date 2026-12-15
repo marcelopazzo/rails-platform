@@ -35,6 +35,8 @@ module RailsPlatform
         if groups.include?(:passkeys)
           resources :passkeys, only: %i[create destroy] do
             post :options, on: :collection
+            get :offer, on: :collection
+            post :decline_offer, on: :collection
           end
         end
       end

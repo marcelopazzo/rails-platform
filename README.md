@@ -206,6 +206,14 @@ A passkey signs in on its own, so it must verify its user (biometrics or
 a PIN) when it is added and every time it signs in. A security key that
 only proves it was touched is refused.
 
+After a password sign-in, someone without a passkey lands on a page that
+offers to add one, then continues where the sign-in was going. They can
+skip it ("Not now") or decline it for good on that browser. A browser
+without passkey support skips it on its own. It only shows where the host
+serving sign-in also serves the passkey routes. `config.passkey_offer =
+false` turns it off (also handy in host tests that assert where a
+password sign-in lands).
+
 ### Tailwind
 
 The engine's views use plain Tailwind utilities. Let the app's build see

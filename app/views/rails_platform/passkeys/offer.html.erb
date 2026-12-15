@@ -1,0 +1,22 @@
+<% content_for :title, t(".title") %>
+
+<section class="mx-auto w-full max-w-sm py-8">
+  <h1 class="text-3xl font-bold"><%= t(".title") %></h1>
+  <p class="mt-3 opacity-70"><%= t(".intro") %></p>
+
+  <div class="mt-8 flex flex-col gap-2" data-controller="rails-platform--passkey"
+       data-rails-platform--passkey-options-url-value="<%= options_passkeys_path %>"
+       data-rails-platform--passkey-url-value="<%= passkeys_path(from: :offer) %>"
+       data-rails-platform--passkey-unsupported-value="<%= t("rails_platform.passkeys.unsupported") %>"
+       data-rails-platform--passkey-unsupported-url-value="<%= @continue_url %>">
+    <button type="button" class="w-full rounded-md border px-4 py-2 font-medium" data-rails-platform--passkey-target="button" data-action="rails-platform--passkey#register">
+      <%= t(".add") %>
+    </button>
+    <p class="text-sm text-red-700" role="alert" data-rails-platform--passkey-target="error" hidden></p>
+  </div>
+
+  <div class="mt-6 flex flex-col items-center gap-3 text-sm">
+    <%= link_to t(".not_now"), @continue_url, class: "underline" %>
+    <%= button_to t(".never"), decline_offer_passkeys_path, class: "underline opacity-70" %>
+  </div>
+</section>
