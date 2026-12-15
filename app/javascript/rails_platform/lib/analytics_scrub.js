@@ -29,18 +29,18 @@ const URL_KEY = /url|href|pathname|referr?er|^\$request_path$/i
 
 const TEXT_MASKS = [
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[EMAIL]"],
-  [/\bBearer\s+\S+/gi, "Bearer [TOKEN]"],
-  [/\b(?:phx|phc|sk|pk)_[A-Za-z0-9]+/g, "[TOKEN]"],
-  [/\b[A-Za-z0-9_-]{32,}\b/g, "[TOKEN]"],
-  [/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, "[CNPJ]"],
-  [/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[CPF]"],
+  [/Bearer\s+\S+/gi, "Bearer [TOKEN]"],
+  [/(?:phx|phc|sk|pk)_[A-Za-z0-9]+/g, "[TOKEN]"],
+  [/[A-Za-z0-9_-]{32,}/g, "[TOKEN]"],
+  [/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g, "[CNPJ]"],
+  [/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, "[CPF]"],
   [/R\$\s*-?\s*\d[\d.,]*/g, "[AMOUNT]"],
-  [/\b(?:\d{4}[ -]?){3}\d{1,4}\b/g, "[CARD]"],
+  [/(?:\d{4}[ -]?){3}\d{1,4}/g, "[CARD]"],
   [/(?:(?:\+55\s?)?\(?\b\d{2}\)?[\s-]?)?\b9?\d{4}-\d{4}\b/g, "[PHONE]"],
   [/\b\d{5}-\d{3}\b/g, "[CEP]"],
-  [/\b\d{1,3}(?:\.\d{3})+,\d{2}\b|\b\d+,\d{2}\b/g, "[AMOUNT]"],
-  [/\b\d+\.\d{2}\b(?![.\d])/g, "[AMOUNT]"],
-  [/\b\d{4,}-\d{1,2}\b|\b\d{5,}\b/g, "[NUMBER]"]
+  [/\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2}/g, "[AMOUNT]"],
+  [/\d+\.\d{2}(?![.\d])/g, "[AMOUNT]"],
+  [/\d{4,}-\d{1,2}|\d{5,}/g, "[NUMBER]"]
 ]
 
 let sensitiveKey = new RegExp(SENSITIVE_KEYS.join("|"), "i")
