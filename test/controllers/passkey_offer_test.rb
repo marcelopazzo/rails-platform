@@ -85,6 +85,19 @@ class PasskeyOfferTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the offer is never its own destination, whatever locale prefix it was visited with" do
+    with_config(passkey_offer: true) do
+      # Visited under /en, signed in without the prefix.
+      get "/en/passkeys/offer"
+      post "/session", params: { email_address: @user.email_address, password: PASSWORD }
+      assert_redirected_to "/passkeys/offer"
+
+      follow_redirect!
+      assert_select "a[href=?]", "/"
+      assert_select "a[href*=offer]", count: 0
+    end
+  end
+
   test "a destination kept for the offer does not outlive its session" do
     with_config(passkey_offer: true) do
       get root_path(q: "first")

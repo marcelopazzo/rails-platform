@@ -66,18 +66,28 @@ module RailsPlatform
       end
 
       # Where the sign-in was going waits in the session while the offer
-      # shows (never the offer itself, which a signed-out visit remembers).
+      # shows (never the offer itself, which a signed-out visit remembers,
+      # under whatever prefix, such as a locale, it was visited with).
       def offer_passkey
         destination = after_authentication_url
-        session[:after_passkey_offer] = destination unless URI.parse(destination.to_s).path == offer_passkeys_path
+        session[:after_passkey_offer] = destination unless offer_page?(destination)
         redirect_to offer_passkeys_path, notice: t(".signed_in")
       end
 
-      def served_here?(path, method: "GET")
-        env = request.env.merge("PATH_INFO" => path, "REQUEST_METHOD" => method)
-        Rails.application.routes.recognize_path_with_request(ActionDispatch::Request.new(env), path, {}, raise_on_missing: false).present?
-      rescue ActionController::RoutingError
+      def offer_page?(url)
+        route = recognize(URI.parse(url.to_s).path.to_s)
+        route.present? && route[:controller] == "rails_platform/passkeys" && route[:action] == "offer"
+      rescue URI::InvalidURIError
         false
+      end
+
+      def served_here?(path, method: "GET") = recognize(path, method:).present?
+
+      def recognize(path, method: "GET")
+        env = request.env.merge("PATH_INFO" => path, "REQUEST_METHOD" => method)
+        Rails.application.routes.recognize_path_with_request(ActionDispatch::Request.new(env), path, {}, raise_on_missing: false)
+      rescue ActionController::RoutingError
+        nil
       end
   end
 end
