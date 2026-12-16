@@ -98,6 +98,19 @@ class PasskeyOfferTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an app served under a sub-path still offers, and never as its own destination" do
+    with_config(passkey_offer: true) do
+      sub = { "SCRIPT_NAME" => "/app" }
+      get "/en/passkeys/offer", env: sub
+      post "/session", params: { email_address: @user.email_address, password: PASSWORD }, env: sub
+      assert_redirected_to "/app/passkeys/offer"
+
+      get "/passkeys/offer", env: sub
+      assert_select "a[href=?]", "/app/"
+      assert_select "a[href*=offer]", count: 0
+    end
+  end
+
   test "a destination kept for the offer does not outlive its session" do
     with_config(passkey_offer: true) do
       get root_path(q: "first")

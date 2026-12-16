@@ -83,7 +83,10 @@ module RailsPlatform
 
       def served_here?(path, method: "GET") = recognize(path, method:).present?
 
+      # Paths are as the app links them, with any script name (an app
+      # served under a sub-path) in front: the router matches without it.
       def recognize(path, method: "GET")
+        path = path.delete_prefix(request.script_name) if request.script_name.present? && path.start_with?("#{request.script_name}/")
         env = request.env.merge("PATH_INFO" => path, "REQUEST_METHOD" => method)
         Rails.application.routes.recognize_path_with_request(ActionDispatch::Request.new(env), path, {}, raise_on_missing: false)
       rescue ActionController::RoutingError
