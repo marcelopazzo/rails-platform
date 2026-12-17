@@ -384,4 +384,5 @@ PR. Breaking changes bump the minor version while below 1.0.
 
 [MIT](LICENSE). Built for its author's own apps and shared as is: no
 warranty, no support, and it may change without notice. The vendored
-posthog-js (`vendor/javascript`) keeps its own license, Apache-2.0 and MIT.
+posthog-js (`vendor/javascript`) keeps its own license, Apache-2.0 and MIT,
+in `vendor/javascript/posthog-js.LICENSE`.
