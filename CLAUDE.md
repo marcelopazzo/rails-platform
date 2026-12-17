@@ -64,3 +64,5 @@ In an engine `bin/rails test` cannot be chained after a task: run
 - `vendor/javascript/posthog-js.js` is the npm package's
   `dist/module.full.no-external.js`, unmodified below its two header
   lines. Update it from the tarball, never by hand.
+  `posthog-js.LICENSE` beside it carries the package's LICENSE and a note on
+  those changes; it changes only if the package's LICENSE does.
