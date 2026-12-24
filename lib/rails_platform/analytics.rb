@@ -42,8 +42,31 @@ module RailsPlatform
       # PostHog's app, for the links posthog-js builds to it.
       def ui_host = host.sub(%r{\Ahttps://(us|eu)\.i\.posthog\.com\z}, "https://\\1.posthog.com")
 
+      # PostHog's managed reverse proxy, or nil without one. The scheme may
+      # be left out: posthog-js would read a bare host as a relative path.
+      def proxy_host
+        proxy = RailsPlatform.config.posthog_proxy_host.to_s.strip.chomp("/")
+        return if proxy.empty?
+
+        proxy.match?(%r{\Ahttps?://}i) ? proxy : "https://#{proxy}"
+      end
+
+      # Where posthog-js sends its requests: the proxy, or the app's relay.
+      def browser_host = proxy_host || RailsPlatform.config.analytics_relay_path
+
+      # For the host's CSP (connect-src): the proxy's origin, if there is
+      # one; the relay is 'self'. Also while a lambda has analytics paused,
+      # since the CSP is built once, at boot; not when it's off for good.
+      def browser_origins
+        return [] if RailsPlatform.config.posthog_api_key.blank? || RailsPlatform.config.analytics == false
+
+        [ proxy_host&.slice(%r{\Ahttps?://[^/]+}i) ].compact
+      end
+
       # For the host's CSP: `policy.report_uri RailsPlatform::Analytics.csp_report_uri`
       # sends violation reports to PostHog through the relay (nil while off).
+      # Through the relay even with a proxy: browsers build these reports
+      # themselves, and their URLs can carry tokens only the relay scrubs.
       def csp_report_uri
         "#{RailsPlatform.config.analytics_relay_path}/report/?token=#{RailsPlatform.config.posthog_api_key}" if configured?
       end

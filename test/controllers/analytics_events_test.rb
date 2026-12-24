@@ -32,4 +32,12 @@ class AnalyticsEventsTest < ActionDispatch::IntegrationTest
       assert_select "body[data-rails-platform--analytics-distinct-id-value=?]", users(:one).analytics_id
     end
   end
+
+  test "posthog-js is pointed at the proxy when there is one" do
+    with_config(posthog_api_key: "phc_test", posthog_proxy_host: "https://e.example.com") do
+      get new_session_path
+      assert_select "body[data-rails-platform--analytics-host-value='https://e.example.com']"
+      assert_select "body[data-rails-platform--analytics-ui-host-value='https://eu.posthog.com']"
+    end
+  end
 end

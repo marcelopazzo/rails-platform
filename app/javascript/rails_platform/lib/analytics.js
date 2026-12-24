@@ -23,7 +23,8 @@ function maskInitialPersonInfo(instance) {
 }
 
 // `host` is the app's own relay (RailsPlatform::AnalyticsRelayController),
-// which forwards to PostHog: the page talks only to its own origin.
+// which forwards to PostHog, or PostHog's managed proxy on a subdomain of
+// the app's (config.posthog_proxy_host).
 // `uiHost` is PostHog's app, for the links posthog-js builds to it.
 export function start({ key, host, uiHost, surveys = false, sensitiveKeys = [], maskedSegments = {}, textMasks = {} }) {
   configure({ sensitiveKeys, maskedSegments, textMasks })
@@ -31,6 +32,9 @@ export function start({ key, host, uiHost, surveys = false, sensitiveKeys = [], 
     posthog.init(key, {
       api_host: host,
       ui_host: uiHost,
+      // The proxy is on the app's own domain, so a beacon would take the
+      // parent domain's cookies there (the relay drops them); fetch doesn't.
+      disable_beacon: /^https?:/i.test(host),
       person_profiles: "identified_only",
       capture_pageview: "history_change", // Turbo navigates with pushState
       capture_pageleave: true,

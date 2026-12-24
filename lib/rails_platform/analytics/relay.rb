@@ -20,11 +20,15 @@ module RailsPlatform
     # relayed: PostHog's edge collapses "//" and resolves dot segments,
     # which would turn "/array//<another key>/config.js" into someone
     # else's remote config after it passed the check here.
+    #
+    # With PostHog's managed proxy (config.posthog_proxy_host) the browser
+    # goes there instead, and only CSP reports are relayed.
     class Relay
       # Paths as posthog-js writes them ("/e/", "/array/<key>/config.js",
       # "/static/surveys.js"): plain segments, no empty or dot segments,
       # no percent-encoding, no backslashes.
       PLAIN_PATH = %r{\A(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+/?\z}
+      CSP_REPORT_PATH = "/report/"
       ASSET_PATHS = %r{\A/(?:static|array)/}
       REMOTE_CONFIG = %r{\A/array/([^/]+)(?:/|\z)}
       INERT_TYPES = %r{\A(?:application/json|text/plain)(?:\s*;|\z)}i
@@ -57,10 +61,11 @@ module RailsPlatform
         @http = http
       end
 
-      # False for a path that isn't plain, and for another project's
-      # remote config.
+      # False for a path that isn't plain, for another project's remote
+      # config, and for all but CSP reports when there is a proxy.
       def self.relayable?(path)
         return false unless path.match?(PLAIN_PATH)
+        return path == CSP_REPORT_PATH if Analytics.proxy_host
 
         token = path[REMOTE_CONFIG, 1]
         token.nil? || ActiveSupport::SecurityUtils.secure_compare(token, RailsPlatform.config.posthog_api_key.to_s)
