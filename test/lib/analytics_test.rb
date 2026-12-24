@@ -23,6 +23,46 @@ class AnalyticsTest < ActiveSupport::TestCase
     end
   end
 
+  test "without a proxy the browser talks to the relay, and the CSP needs no origin" do
+    with_config(posthog_api_key: "phc_test") do
+      assert_equal "/relay", Analytics.browser_host
+      assert_empty Analytics.browser_origins
+    end
+  end
+
+  test "with a proxy the browser talks to it, and CSP reports stay on the relay" do
+    with_config(posthog_api_key: "phc_test", posthog_proxy_host: "https://e.example.com/") do
+      assert_equal "https://e.example.com", Analytics.browser_host
+      assert_equal [ "https://e.example.com" ], Analytics.browser_origins
+      assert_equal "/relay/report/?token=phc_test", Analytics.csp_report_uri
+      assert_equal "https://eu.posthog.com", Analytics.ui_host
+      assert_equal "https://eu.i.posthog.com", Analytics.host, "the server still talks to PostHog itself"
+    end
+  end
+
+  test "a proxy named without its scheme is still an absolute https URL" do
+    with_config(posthog_proxy_host: "e.example.com") { assert_equal "https://e.example.com", Analytics.browser_host }
+    with_config(posthog_proxy_host: "") { assert_equal "/relay", Analytics.browser_host }
+  end
+
+  test "the CSP allows the proxy while analytics is paused, but not without a key" do
+    with_config(posthog_proxy_host: "https://e.example.com") do
+      assert_empty Analytics.browser_origins
+      with_config(posthog_api_key: "phc_test", analytics: -> { false }) do
+        assert_equal [ "https://e.example.com" ], Analytics.browser_origins
+      end
+      with_config(posthog_api_key: "phc_test", analytics: false) { assert_empty Analytics.browser_origins }
+    end
+  end
+
+  # A CSP source with a path matches that exact path only.
+  test "the CSP gets the proxy's origin, without its path" do
+    with_config(posthog_api_key: "phc_test", posthog_proxy_host: "https://e.example.com:8443/in") do
+      assert_equal "https://e.example.com:8443/in", Analytics.browser_host
+      assert_equal [ "https://e.example.com:8443" ], Analytics.browser_origins
+    end
+  end
+
   test "capture and feature flags go through the client" do
     fake = Analytics.client = FakeAnalyticsClient.new
 
@@ -88,5 +128,6 @@ class AnalyticsTest < ActiveSupport::TestCase
       assert_match(/^\s*#{option}: true,/, source, "#{option} must not follow PostHog's project settings")
     end
     assert_includes source, "logs: { captureConsoleLogs: false, beforeSend: () => null },"
+    assert_match(/^\s*disable_beacon: \/\^https\?:\/i\.test\(host\),/, source, "beacons would take the parent domain's cookies to the proxy")
   end
 end

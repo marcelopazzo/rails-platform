@@ -49,9 +49,15 @@ module RailsPlatform
     # PostHog: product analytics, error tracking and feature flags. On when
     # `analytics` is true (or a lambda returning true) and the project key
     # is set (POSTHOG_API_KEY); the host defaults to PostHog's EU cloud
-    # (POSTHOG_HOST). The browser reaches PostHog only through the app's own
-    # relay_path, so ad blockers and the CSP need no third-party origin.
+    # (POSTHOG_HOST). Without a proxy (below) the browser reaches PostHog
+    # only through the app's own relay_path, so ad blockers and the CSP
+    # need no third-party origin.
     attr_accessor :analytics, :posthog_api_key, :posthog_host, :analytics_relay_path
+    # PostHog's managed reverse proxy, on a subdomain of the app's
+    # ("https://e.example.com"; POSTHOG_PROXY_HOST). With it the browser
+    # skips the relay, which then takes only CSP reports, and the app's CSP
+    # must allow it (Analytics.browser_origins, in connect-src).
+    attr_accessor :posthog_proxy_host
     # The engine draws the relay route itself; false leaves it to the host
     # (`rails_platform_analytics_relay` in its routes).
     attr_accessor :analytics_relay_route
@@ -110,6 +116,7 @@ module RailsPlatform
       @analytics = true
       @posthog_api_key = ENV["POSTHOG_API_KEY"].presence
       @posthog_host = ENV["POSTHOG_HOST"].presence || "https://eu.i.posthog.com"
+      @posthog_proxy_host = ENV["POSTHOG_PROXY_HOST"].presence
       @analytics_relay_path = "/relay"
       @analytics_relay_route = true
       @analytics_id_salt = "analytics distinct id"
