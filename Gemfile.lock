@@ -103,7 +103,7 @@ GEM
     debug (1.13.0)
       irb (~> 1.17)
       reline (>= 0.3.8)
-    drb (2.3.0)
+    drb (2.3.2)
     erb (6.1.0)
     erubi (1.13.1)
     globalid (1.5.0)
@@ -116,7 +116,7 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (3.3.0)
+    json (3.3.2)
     jwt (3.4.0)
       base64
     language_server-protocol (3.17.0.6)
@@ -147,24 +147,24 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.8)
+    nokogiri (1.20.0)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
-    nokogiri (1.19.8-aarch64-linux-gnu)
+    nokogiri (1.20.0-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.8-aarch64-linux-musl)
+    nokogiri (1.20.0-aarch64-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.8-arm-linux-gnu)
+    nokogiri (1.20.0-arm-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.8-arm-linux-musl)
+    nokogiri (1.20.0-arm-linux-musl)
       racc (~> 1.4)
-    nokogiri (1.19.8-arm64-darwin)
+    nokogiri (1.20.0-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.8-x86_64-darwin)
+    nokogiri (1.20.0-x86_64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.8-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.19.8-x86_64-linux-musl)
+    nokogiri (1.20.0-x86_64-linux-musl)
       racc (~> 1.4)
     openssl (4.1.0)
     openssl-signature_algorithm (1.3.0)
@@ -173,10 +173,10 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    posthog-rails (3.29.0)
-      posthog-ruby (= 3.49.0)
+    posthog-rails (3.30.3)
+      posthog-ruby (= 3.51.3)
       railties (>= 5.2.0)
-    posthog-ruby (3.49.0)
+    posthog-ruby (3.51.3)
       concurrent-ruby (~> 1)
     pp (0.6.4)
       prettyprint
@@ -237,7 +237,7 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.3.0)
+    rbs (4.4.1)
       logger
       prism (>= 1.6.0)
       tsort
@@ -307,7 +307,7 @@ GEM
     unicode-display_width (3.3.0)
       unicode-emoji (~> 4.3)
     unicode-emoji (4.3.0)
-    uri (1.1.3)
+    uri (1.1.4)
     useragent (0.16.11)
     webauthn (3.5.2)
       android_key_attestation (~> 0.3.0)
@@ -321,7 +321,7 @@ GEM
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   aarch64-linux
@@ -374,14 +374,14 @@ CHECKSUMS
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
   date (3.7.0) sha256=8676f1f164308c4c8f93d7123559f3b7ac05663e91d19787b1b511d7fa78cbd0
   debug (1.13.0) sha256=98b684cc1fd2c85e7f3dbd24e298f9b293a0290a7c912c93ec2af7e6ce592e82
-  drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
-  json (3.3.0) sha256=94cf56d788d6c3f7728e8e8d8d1a33f6423f8497a65239c0710dd6a3320f4a0a
+  json (3.3.2) sha256=c0bb984ea82012f44b89384d10769b0898030c1068acc5f1cd1b4f2d7ff17759
   jwt (3.4.0) sha256=e1a3211c224b2b7927c5ef8c7324721b03c45681fdbeb9fd0ce37543b777ab66
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
@@ -397,21 +397,21 @@ CHECKSUMS
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
-  nokogiri (1.19.8) sha256=b0ad8493e2cadfa57aa0491661e163290e1620666d696b3ef046e1cf8e9c3f00
-  nokogiri (1.19.8-aarch64-linux-gnu) sha256=c301c4dc485e4d58d4218dc96aa56f2188f991e93664075a4e00d9746f4a20f1
-  nokogiri (1.19.8-aarch64-linux-musl) sha256=b3adee0e42c494872e50f0ad77182a6b158c6ca40c426d7921e997319f54a51c
-  nokogiri (1.19.8-arm-linux-gnu) sha256=0c63d2b4b7d5586750b5a9ab988af09a73dc26cf2eb53e491feaca6dc2487897
-  nokogiri (1.19.8-arm-linux-musl) sha256=dc4e8205addb5daf58f2ab778e21d8c4c8e059634bb4daf1de7844851e467aa3
-  nokogiri (1.19.8-arm64-darwin) sha256=c21780a2d25384f315bac49b5991a980b8e4cd048dd69d2b70b5a88320f2bda7
-  nokogiri (1.19.8-x86_64-darwin) sha256=8ccd18b1e23c0372d2e30246ab90c1f5524c4e55f78d390f55fa8b0e313caf3b
-  nokogiri (1.19.8-x86_64-linux-gnu) sha256=de01c1f90c5e195ef496cd1095a01cc509dd2a4c98ad59cbb444b51d05b73e2d
-  nokogiri (1.19.8-x86_64-linux-musl) sha256=c46f10ec7a7d5d2a525623dbb71a3a0c4a6e3701e4e829bfa3aa8afa985a663a
+  nokogiri (1.20.0) sha256=7bf9df9f77579df2bb055b9dbf047ab1cdf3a5bc5e4d344f88c0b525959aea9e
+  nokogiri (1.20.0-aarch64-linux-gnu) sha256=373f9d2e4cae6369758d952cde1b148152d1f154870a8e0ca9e7d642c02dab26
+  nokogiri (1.20.0-aarch64-linux-musl) sha256=938630a907919a08f255e8781bed570ee63cc4bc8facfd2037e432d64d1da411
+  nokogiri (1.20.0-arm-linux-gnu) sha256=a0e279c9489d0cbc034765fd6ca4ec13828c31fca915c64e3b31e8d02edc3e40
+  nokogiri (1.20.0-arm-linux-musl) sha256=cad69eb9d9004451534323e6178b2d843df0649df2cc87e08a125194671d2f8b
+  nokogiri (1.20.0-arm64-darwin) sha256=754e5efe015fe36479de7199f6d52d9c4a8fe948307bdb132079bdae74c7a56a
+  nokogiri (1.20.0-x86_64-darwin) sha256=c1a2e40200ff7b4537e183afe944ecd175afc4b743cb3e3f1adcb01d7f9f3f79
+  nokogiri (1.20.0-x86_64-linux-gnu) sha256=541725837c5a65f43346eb557b2df7b4dbb5f30957c8b8d762fdcb2c1e513f56
+  nokogiri (1.20.0-x86_64-linux-musl) sha256=f42b6175627c577541b600f120265ab380bc3a71884a1d659caa2bb0918962d9
   openssl (4.1.0) sha256=b5e2d34361ff57a5d8d66ca998da106c07810af57c95b840a470edd65bf2f207
   openssl-signature_algorithm (1.3.0) sha256=a3b40b5e8276162d4a6e50c7c97cdaf1446f9b2c3946a6fa2c14628e0c957e80
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
-  posthog-rails (3.29.0) sha256=0fcd486d821efe6a3dd4ba76d06a8df68904f25607ba7546f10e0df501676183
-  posthog-ruby (3.49.0) sha256=c0228e82fec61f3694f3fbd12508c1dec5a8599b757fa82a4cef659b9e98e9bc
+  posthog-rails (3.30.3) sha256=5b4b882622a6ee1f8cc445da31f99882ae2e84c662c372d4ef69516b141ef7f7
+  posthog-ruby (3.51.3) sha256=f856ed0d13413fb7e6512a142fcf06e35c90c28ec3cbebec3719cbbf495b3705
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
@@ -437,7 +437,7 @@ CHECKSUMS
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
-  rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
+  rbs (4.4.1) sha256=8a2a1d5c601d2e20561d3a9925a9eb8cdca6480fde5b6ed022e4c325cf3c539a
   rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
@@ -467,12 +467,12 @@ CHECKSUMS
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
-  uri (1.1.3) sha256=7b986f923a60080ee7ca286604c8649f22a9f29a96792e1d18e72fab40cef1bc
+  uri (1.1.4) sha256=06e7fcaad4d0798128e6e083cd41f73fcfcc2e287b69bbcdabd8a61b01dc5099
   useragent (0.16.11) sha256=700e6413ad4bb954bb63547fa098dddf7b0ebe75b40cc6f93b8d54255b173844
   webauthn (3.5.2) sha256=2849dc57cdf3f08ce44b2e9f2102aaea829e02e26e26341294d569035917d21b
   websocket-driver (0.9.2) sha256=e209b7fc987347ece48aec8ef724f6281ae8d3c540bf018f2cfb84923339f576
   websocket-extensions (0.3.0) sha256=1492aabd79218294b564e67e9ee6a90abdac1a2981d35a49848bbc39754f0752
-  zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
+  zeitwerk (2.8.4) sha256=f400b6ff8361e23f594b17853d8a122a18a48666c8e7f68213db426b3b2681d2
 
 BUNDLED WITH
   4.1.2
