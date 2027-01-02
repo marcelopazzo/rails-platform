@@ -58,6 +58,8 @@ In an engine `bin/rails test` cannot be chained after a task: run
 - The relay returns nothing that can run or render on the app's origin
   except PostHog's own static files, and takes only plain paths, since
   PostHog's edge normalizes paths after the checks here; keep it that way.
+- CSP reports always go through the relay, also with a managed proxy: only
+  the relay scrubs them.
 - What posthog-js captures or shows is pinned in `analytics.js`, never
   left to the project's settings in PostHog. When updating posthog-js,
   check its defaults for features that remote config can switch on.

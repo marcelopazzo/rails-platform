@@ -5,7 +5,11 @@ module RailsPlatform
   # (anonymous visitors' events must pass too), and bodies (often gzip) go
   # through untouched. A 404 while PostHog is off.
   class AnalyticsRelayController < ActionController::API
-    CSP_REPORT_PATH = "/report/"
+    # Per address and minute. Each relayed request holds a web thread until
+    # PostHog answers. Well above what a visitor's pages send, with room for
+    # a few behind one address; posthog-js drops what gets a 429, no retry.
+    # CSP reports count apart: one page can send a burst of them.
+    RATE_LIMIT = 120
 
     wrap_parameters false
     # Rails logs the parsed body as "Parameters:"; a relayed payload has no
@@ -14,10 +18,13 @@ module RailsPlatform
       request.set_header("action_dispatch.parameter_filter", [ /./ ])
       super
     end
-    before_action { head :not_found unless Analytics.configured? }
+    before_action { head :not_found unless Analytics.configured? && Analytics::Relay.relayable?(relayed_path) }
+    with_options to: RATE_LIMIT, within: 1.minute, with: -> { head :too_many_requests }, store: RailsPlatform.cache_store do
+      rate_limit name: "events", unless: :csp_report?
+      rate_limit name: "csp-reports", if: :csp_report?
+    end
 
     def forward
-      return head(:not_found) unless Analytics::Relay.relayable?(relayed_path)
       return head(:content_too_large) if request.content_length.to_i > Analytics::Relay::MAX_BODY
 
       # raw_post, not body.read: logging the parameters parses a form body
@@ -26,7 +33,7 @@ module RailsPlatform
       body = request.post? ? request.raw_post : nil
       return head(:content_too_large) if body && body.bytesize > Analytics::Relay::MAX_BODY
 
-      body = scrubbed_csp_report(body) if body && relayed_path == CSP_REPORT_PATH
+      body = scrubbed_csp_report(body) if body && csp_report?
 
       relayed = Analytics::Relay.new.forward(method: request.request_method, path: relayed_path,
         query: request.query_string, body:, client_ip: request.remote_ip, headers: request_headers)
@@ -43,6 +50,8 @@ module RailsPlatform
     end
 
     private
+      def csp_report? = relayed_path == Analytics::Relay::CSP_REPORT_PATH
+
       # Browsers build CSP reports themselves, so posthog-js' before_send
       # never sees them: the server scrubber runs here instead.
       def scrubbed_csp_report(body)

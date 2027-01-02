@@ -143,8 +143,66 @@ class AnalyticsRelayControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "with a proxy configured, only CSP reports are relayed, still scrubbed" do
+    with_config(posthog_api_key: "phc_test", posthog_proxy_host: "https://e.example.com") do
+      [ "/relay/e/", "/relay/flags/", "/relay/array/phc_test/config", "/relay/static/surveys.js", "/relay/report/x" ].each do |path|
+        get path
+        assert_response :not_found, path
+      end
+      assert_empty @calls
+
+      report = { "csp-report" => { "document-uri" => "https://app.example.com/passwords/AbCdEfGhIjKlMnOpQrStUvWx/edit" } }
+      post "/relay/report/?token=phc_test", params: report.to_json, headers: { "Content-Type" => "application/csp-report" }
+      assert_response :success
+    end
+
+    assert_equal "https://app.example.com/passwords/:token/edit", JSON.parse(@calls.sole[:body])["csp-report"]["document-uri"]
+  end
+
+  test "429 past the limit for one address, without reaching PostHog; others still pass" do
+    with_counting_cache do
+      with_posthog do
+        limit = RailsPlatform::AnalyticsRelayController::RATE_LIMIT
+        limit.times { post "/relay/e/", params: "{}", headers: { "REMOTE_ADDR" => "203.0.113.7" } }
+        assert_response :success
+
+        post "/relay/flags/", params: "{}", headers: { "REMOTE_ADDR" => "203.0.113.7" }
+        assert_response :too_many_requests
+        assert_equal limit, @calls.size
+
+        post "/relay/e/", params: "{}", headers: { "REMOTE_ADDR" => "203.0.113.8" }
+        assert_response :success
+      end
+    end
+  end
+
+  test "a burst of CSP reports is limited on its own, and doesn't use up the events' limit" do
+    with_counting_cache do
+      with_posthog do
+        RailsPlatform::AnalyticsRelayController::RATE_LIMIT.times { post "/relay/report/?token=phc_test", params: "{}" }
+        assert_response :success
+        post "/relay/report/?token=phc_test", params: "{}"
+        assert_response :too_many_requests
+
+        post "/relay/e/", params: "{}"
+        assert_response :success
+      end
+    end
+  end
+
   test "the relay sits outside the locale scope" do
     with_posthog { get "/relay/array/phc_test/config" }
     assert_equal "https://eu-assets.i.posthog.com/array/phc_test/config", @calls.sole[:uri].to_s
   end
+
+  private
+    # The test cache is a null store, which counts nothing, and rate_limit
+    # holds on to it from class load: lend it a counter for the block.
+    def with_counting_cache
+      counter = ActiveSupport::Cache::MemoryStore.new
+      Rails.cache.define_singleton_method(:increment) { |*args, **options| counter.increment(*args, **options) }
+      yield
+    ensure
+      Rails.cache.singleton_class.remove_method(:increment)
+    end
 end

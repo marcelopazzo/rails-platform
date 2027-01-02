@@ -12,7 +12,7 @@ module RailsPlatform
       {
         controller: "rails-platform--analytics",
         rails_platform__analytics_key_value: config.posthog_api_key,
-        rails_platform__analytics_host_value: config.analytics_relay_path,
+        rails_platform__analytics_host_value: RailsPlatform::Analytics.browser_host,
         rails_platform__analytics_ui_host_value: RailsPlatform::Analytics.ui_host,
         rails_platform__analytics_surveys_value: config.analytics_surveys,
         rails_platform__analytics_sensitive_keys_value: Array(config.analytics_sensitive_keys).to_json,

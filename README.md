@@ -8,7 +8,7 @@ bump.
 Today it ships **accounts** (email + password, with **passkeys**,
 **invitations** and **Turnstile** switched on per app) and **analytics**
 (PostHog: product events, error tracking, feature flags, behind a relay on
-the app's own origin).
+the app's own origin or PostHog's managed proxy).
 
 | Feature | Flag | Default |
 |---|---|---|
@@ -95,7 +95,13 @@ in the same deploy, before sign-up opens:
   origin is checked against the host of the request, so the app must
   answer only for its own.
 - A shared cache store (Solid Cache, Redis) in production: the rate limits
-  on sign-in, sign-up, password reset and invitations count there.
+  on sign-in, sign-up, password reset, invitations and the analytics relay
+  count there.
+- Behind a CDN or another proxy with public addresses, its ranges in
+  `config.action_dispatch.trusted_proxies` (added to
+  `ActionDispatch::RemoteIp::TRUSTED_PROXIES`, which the setting replaces):
+  the limits per address would otherwise count everyone behind it as one
+  visitor.
 - Nothing for the logs: the engine filters `password` and `token`
   parameters, and masks the tokens that travel in the path
   (`/passwords/<token>/edit`, `/invitations/<token>`,
@@ -306,15 +312,17 @@ What the engine sets up:
 - **posthog-js**, vendored (full no-external build), loaded on demand only
   when PostHog is on, talking to PostHog through `/relay` on the app's own
   origin (`config.analytics_relay_path`), so ad blockers and the CSP need no
-  third-party host. No session recording, autocapture, heatmaps, dead
-  clicks, console logs, product tours, conversations or site apps,
-  whatever the project's settings in PostHog say.
+  third-party host, or through a [managed proxy](#managed-proxy). No session
+  recording, autocapture, heatmaps, dead clicks, console logs, product tours,
+  conversations or site apps, whatever the project's settings in PostHog say.
 - **The relay** reaches only PostHog's two hosts and sends no cookies. It
   takes only plain paths (no empty, dot or percent-encoded segments),
   serves remote config for this app's project key only, and everything
   outside PostHog's static files comes back as JSON or plain text with
   `nosniff`, so nothing PostHog hosts for other customers can run or
-  render on the app's origin.
+  render on the app's origin. Each request holds a web thread until PostHog
+  answers, so an address gets 120 a minute (CSP reports counted apart),
+  then a 429.
 - **Error tracking** through posthog-rails: unhandled exceptions and
   `Rails.error` reports, each failed job captured once.
 - **Privacy**: users are known only by `analytics_id`, an HMAC of their id;
@@ -338,6 +346,34 @@ already identifies people in PostHog under a salt of its own sets it
 there, so they carry over unchanged. An app that moves its PostHog setup
 here deletes its own analytics classes, relay route, initializer and
 vendored posthog-js.
+
+### Managed proxy
+
+The relay spends the app's own web threads on analytics. PostHog Cloud's
+[managed reverse proxy](https://posthog.com/docs/advanced/proxy/managed-reverse-proxy)
+(free) takes that load off the app. To move an app to it:
+
+1. Create the proxy in PostHog (organization settings) for a subdomain with
+   a neutral name (`e.example.com`: ad blockers catch "analytics",
+   "tracking" or "posthog"), and point a CNAME at the target it gives, not
+   proxied by the DNS provider. Wait until PostHog shows it as live.
+2. Allow it in the app's CSP. posthog-js is served by the app and only
+   fetches from the proxy, so `connect-src` is enough:
+
+   ```ruby
+   policy.connect_src :self, *RailsPlatform::Analytics.browser_origins
+   ```
+
+3. Set `POSTHOG_PROXY_HOST=https://e.example.com`. Prefer the variable to
+   `config.posthog_proxy_host`: Rails runs `content_security_policy.rb`
+   before `rails_platform.rb`, so a value set there comes too late for the
+   line above.
+
+`POSTHOG_HOST` stays as it is: server events go straight to PostHog. The
+relay then answers 404 to everything but CSP reports, which keep going
+through it because browsers build them outside posthog-js and only the
+relay scrubs them. Pages opened before the switch send nothing more until
+they reload. Unsetting the variable goes back to the relay.
 
 ## Invitations
 
